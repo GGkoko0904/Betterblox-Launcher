@@ -1,23 +1,23 @@
 # Betterblox
 
-**Этот лаунчер для Roblox под Windows x64 сделали с помощью вайбкодинга.**
+**This Roblox launcher for Windows x64 was created using VibeCoding.**
 
-## Что умеет Betterblox
+## What Betterblox Can Do
 
-- Сохраняет настройки FPS, графики и языка запуска Roblox.
-- Позволяет выбрать стандартный звук смерти, 8-битный вариант или свой OGG.
-- Поддерживает поиск модов, избранное и фильтр включённых модов.
-- Предлагает 12 палитр, свои обои, шрифты и настройку анимации.
+- Saves your Roblox launch settings for FPS, graphics, and language.
+- Lets you choose between the default death sound, an 8-bit version, or your own OGG file.
+- Supports mod search, favorites, and a filter for enabled mods.
+- Offers 12 color palettes, custom wallpapers, fonts, and animation settings.
 
-## Установка
+## Installation
 
-Скачайте MSI из раздела Releases, если он доступен, или соберите его по инструкции ниже. Выберите English или Русский, отметьте нужные ярлыки и нажмите Install. Английский выбран по умолчанию. Часть интерфейса остаётся на русском.
+Download the MSI from the Releases section, if available, or build it yourself using the instructions below. Select English or Russian, check the desired shortcuts, and click Install. English is selected by default. Part of the interface remains in Russian.
 
-Закройте Roblox перед сменой модов. Betterblox сохраняет копии заменяемых файлов в `%LOCALAPPDATA%\BetterBlox\Backups`. После обновления Roblox запустите клиент через Betterblox для повторного применения модов.
+Close Roblox before changing mods. BetterBlox saves copies of the replaced files in `%LOCALAPPDATA%\BetterBlox\Backups`. After updating Roblox, launch the client through BetterBlox to reapply the mods.
 
-## Сборка версии 2.2.3
+## Building Version 2.2.3
 
-Понадобятся Windows x64, .NET SDK 10.0.405 и доступ к NuGet для восстановления зависимостей WiX. Из корня репозитория выполните в PowerShell
+You’ll need Windows x64, .NET SDK 10.0.405, and access to NuGet to restore WiX dependencies. From the root of the repository, run the following in PowerShell
 
 ```powershell
 cd project
@@ -25,13 +25,11 @@ dotnet publish src -c Release -o ../portable
 dotnet build setup/Installer.wixproj -c Release
 ```
 
-Лаунчер появится в `portable/BetterBlox.exe`, установщик — в `project/setup/bin/Release/BetterBlox-2.2.3-x64.msi`.
+The launcher will be located at `portable/BetterBlox.exe`, and the installer at `project/setup/bin/Release/BetterBlox-2.2.3-x64.msi`.
 
-## Исходный код
+## Source Code
 
-- [Интерфейс WPF](project/src/Views)
-- [Запуск Roblox и применение модов](project/src/Services)
-- [Настройки](project/src/Models)
-- [Установщик WiX](project/setup)
+- [WPF Interface](project/src/Views)
+- [Launching Roblox and Applying Mods](project/src/Services)
 
-Betterblox — независимый проект. Roblox Corporation не участвует в его разработке.
+Translated with DeepL.com (free version)
