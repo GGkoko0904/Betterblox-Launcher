@@ -13,6 +13,34 @@
         Icon="/logo.png"
         FontFamily="Segoe UI">
 
+  <Window.Resources>
+    <Style x:Key="DashTile" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="Surface" CornerRadius="{DynamicResource Round}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
+            <ContentPresenter VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Surface" Property="Background" Value="{DynamicResource TintBrush}"/>
+              <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Highlight}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="LinkNav" TargetType="Button">
+      <Setter Property="Foreground" Value="#BDD0E5"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border Background="Transparent" Padding="14,8"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
   <Border x:Name="RootFrame" CornerRadius="{DynamicResource Round}" BorderThickness="1.2" BorderBrush="#405EA3FF" ClipToBounds="True">
     <Border.Background>
       <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -23,7 +51,7 @@
     </Border.Background>
 
     <Grid>
-      <!-- Animated 3D Saturn Particle Background -->
+      
       <Border x:Name="WallpaperLayer" Margin="1" IsHitTestVisible="False"/>
       <ctrl:ParticleSceneControl x:Name="ParticleScene"/>
 
@@ -39,14 +67,14 @@
       </Rectangle>
 
       <!-- Main Layout -->
-      <Grid Margin="18,14,18,16">
+      <Grid Margin="16,12,16,14">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!-- TOP FLOATING PILL NAVBAR (Главная, Файлы — Настройки перенесены к кнопке Играть) -->
-        <Border x:Name="TopNavbar" Grid.Row="0" Height="56" CornerRadius="{DynamicResource Round}" Background="#C8091529"
+        <Border x:Name="TopNavbar" Grid.Row="0" Height="62" CornerRadius="{DynamicResource Round}" Background="#C8091529"
                 BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="14,0"
                 MouseLeftButtonDown="Header_MouseLeftButtonDown">
           <Grid>
@@ -57,13 +85,13 @@
             </Grid.ColumnDefinitions>
 
             <!-- Brand Logo + Name -->
-            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,22,0">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,36,0">
               <Border x:Name="LogoBadge" Width="34" Height="34" CornerRadius="10" Margin="0,0,10,0"
                       Background="#1F1D3A66" BorderBrush="#6670C8FF" BorderThickness="1" ClipToBounds="True">
                 <Image x:Name="HeaderLogoImage" Source="/logo.png" RenderOptions.BitmapScalingMode="HighQuality" Margin="2"/>
               </Border>
               <TextBlock FontSize="18" FontWeight="Bold" VerticalAlignment="Center">
-                <Run Text="Better" Foreground="White"/><Run x:Name="BrandAccentRun" Text="Blox" Foreground="{DynamicResource Highlight}"/>
+                <Run Text="Better" Foreground="White"/><Run x:Name="BrandAccentRun" Text="blox" Foreground="{DynamicResource Highlight}"/>
               </TextBlock>
             </StackPanel>
 
@@ -71,15 +99,16 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
               <RadioButton x:Name="TabHome" Content="Главная" GroupName="MainNav"
                            Style="{StaticResource NavTabStyle}" IsChecked="True" Checked="NavTab_Changed"/>
-              <Button Content="Моды" Style="{StaticResource PillButtonStyle}" Margin="6,0" Click="QuickMods"/>
-              <Button Content="Оформление" Style="{StaticResource PillButtonStyle}" Margin="0,0,6,0" Click="QuickStyle"/>
+              <RadioButton x:Name="TabMods" Content="Моды" Style="{StaticResource NavTabStyle}" GroupName="MainNav" Checked="NavTab_Changed"/>
+              <Button Content="Оформление" Style="{StaticResource LinkNav}" Margin="0,0,6,0" Click="QuickStyle"/>
+              <Button Content="Настройки" Style="{StaticResource LinkNav}" Click="OpenSettings_Click"/>
               <RadioButton x:Name="TabFiles" Content="Файлы" GroupName="MainNav"
                            Style="{StaticResource NavTabStyle}" Checked="NavTab_Changed"/>
             </StackPanel>
 
             <!-- Right User Badge + Window Controls -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-              <Border CornerRadius="16" Background="#30162E52" BorderBrush="#405088D8" BorderThickness="1"
+              <Border Cursor="Hand" MouseLeftButtonDown="ProfileHeader" CornerRadius="16" Background="#30162E52" BorderBrush="#405088D8" BorderThickness="1"
                       Padding="4,4,12,4" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                   <Border x:Name="UserAvatarBadge" Width="24" Height="24" CornerRadius="12" Margin="0,0,8,0">
@@ -89,10 +118,10 @@
                         <GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
                       </LinearGradientBrush>
                     </Border.Background>
-                    <TextBlock x:Name="UserInitialText" Text="U" Foreground="White" FontWeight="Bold"
+                    <TextBlock x:Name="UserInitialText" Text="+" Foreground="White" FontWeight="Bold"
                                FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
-                  <TextBlock x:Name="HeaderUserName" MaxWidth="100" TextTrimming="CharacterEllipsis" Text="User" Foreground="#E6F1FF"
+                  <TextBlock x:Name="HeaderUserName" MaxWidth="120" TextTrimming="CharacterEllipsis" Text="Roblox" Foreground="#E6F1FF"
                              FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
                 </StackPanel>
               </Border>
@@ -106,83 +135,204 @@
         <Grid Grid.Row="1" Margin="0,14,0,0">
 
           <!-- ============================================================ -->
-          <!-- PAGE 1: ГЛАВНАЯ (Чистый экран без профилей + 3D Сатурн)      -->
-          <!-- ============================================================ -->
-          <Grid x:Name="HomePage" Visibility="Visible">
-            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left"
-                        Margin="34,0,0,12" MaxWidth="520">
-              <!-- Version Pill Badge -->
-              <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                <Border CornerRadius="{DynamicResource Round}" Background="#2E152E54"
-                        BorderBrush="#525AA6FF" BorderThickness="1" Padding="14,5">
-                  <TextBlock x:Name="HeroBadgeText" Text="Roblox Official" Foreground="#D4E8FF"
-                             FontSize="12" FontWeight="SemiBold"/>
-                </Border>
-                <Button Style="{StaticResource WinCtrlButtonStyle}" Width="28" Height="28" Margin="8,0,0,0"
-                        Click="RefreshRoblox_Click" ToolTip="Пересканировать официальный Roblox">
-                  <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="11.5"/>
-                </Button>
-              </StackPanel>
-
-              <!-- Big Bold Title with Italic Accent -->
-              <TextBlock FontSize="54" FontWeight="Bold" LineHeight="58" Margin="0,0,0,14">
-                <Run Text="Better" Foreground="White"/><Run x:Name="HeroAccentTitle" Text="Blox" FontStyle="Italic" Foreground="{DynamicResource Highlight}"/>
-              </TextBlock>
-
-              <!-- Subtitle -->
-              <TextBlock x:Name="HeroSubtitle"
-                         Text="Запуск напрямую через официальный Roblox."
-                         Foreground="#A2BDE0" FontSize="15.5" Margin="0,0,0,18" TextWrapping="Wrap"/>
-
-              <!-- Status Pill Badge -->
-              <Border HorizontalAlignment="Left" CornerRadius="13" Background="#2613294A"
-                      BorderBrush="#424D8FE3" BorderThickness="1" Padding="13,5" Margin="0,0,0,28">
-                <StackPanel Orientation="Horizontal">
-                  <Ellipse x:Name="HeroStatusDot" Width="7" Height="7" Fill="#4ADE80" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                  <TextBlock x:Name="HeroStatusBadge" Text="Файлы проверены" Foreground="#DCEBFF" FontSize="12" FontWeight="Medium"/>
-                </StackPanel>
-              </Border>
-
-              <!-- Primary Action Row: ИГРАТЬ + НАСТРОЙКИ рядом! -->
+          <Grid x:Name="ModsPage" Visibility="Collapsed" Margin="14,4,14,12">
+            <Grid.RowDefinitions><RowDefinition Height="80"/><RowDefinition/></Grid.RowDefinitions>
+            <StackPanel>
               <StackPanel Orientation="Horizontal">
-                <Button x:Name="HeroPlayButton" Style="{StaticResource PlayButtonStyle}" Click="Play_Click" MinWidth="210">
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="PlayText" Text="Играть" VerticalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-
-                <Button Style="{StaticResource PillButtonStyle}" Margin="12,0,0,0" Height="54" Padding="24,0"
-                        Click="OpenSettings_Click" ToolTip="Открыть настройки Roblox">
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Настройки" FontSize="14" VerticalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-
-                <Button Style="{StaticResource PillButtonStyle}" Margin="10,0,0,0" Height="54" Padding="18,0"
-                        Click="LaunchStudio_Click" ToolTip="Запустить официальный Roblox Studio">
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Studio" FontSize="13.5" VerticalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
+                <TextBlock Text="Библиотека модов" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                <Border Background="{DynamicResource TintBrush}" CornerRadius="11" Margin="14,5,0,2" Padding="12,3"><TextBlock x:Name="CountLabel" Foreground="{DynamicResource Highlight}" FontSize="12" VerticalAlignment="Center"/></Border>
               </StackPanel>
-
-              <!-- Status toast -->
-              <TextBlock x:Name="HomeToast" Text="" Foreground="#79D0FF" FontSize="12.5" Margin="4,16,0,0" TextWrapping="Wrap"/>
-
-              <!-- Auto-Download / Install Progress Bar (shown only when Roblox is downloading) -->
-              <StackPanel x:Name="InstallProgressPanel" Visibility="Collapsed" Margin="4,10,0,0" MaxWidth="420" HorizontalAlignment="Left" Width="420">
-                <TextBlock x:Name="InstallProgressText" Text="Скачивание официального Roblox..." Foreground="#D8EEFF" FontSize="12" Margin="0,0,0,6"/>
-                <ProgressBar x:Name="InstallProgressBar" Height="8" Minimum="0" Maximum="100" Value="0"
-                             Background="#2818345E" Foreground="#49B4FF" BorderThickness="0"/>
-              </StackPanel>
+              <TextBlock Text="Закрой Roblox перед изменениями. При конфликте останется последний выбранный мод." Foreground="#AABBD4" FontSize="12" Margin="1,7,0,0"/>
             </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0">
+              <Button Style="{StaticResource PillButtonStyle}" Content="Папка модов" Click="OpenModsFolder_Click" Margin="0,0,9,0"/>
+              <Button Style="{StaticResource AccentPillButtonStyle}" Content="＋  Импорт ZIP" Click="InstallModZip_Click"/>
+            </StackPanel>
+            <Grid Grid.Row="1">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="226"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Border Background="{DynamicResource PanelBrush}" CornerRadius="18" BorderThickness="1" BorderBrush="{DynamicResource EdgeBrush}" Padding="12,14">
+                <DockPanel>
+                  <Button DockPanel.Dock="Bottom" Content="Курсор и шрифт" Style="{StaticResource PillButtonStyle}" Click="MoreMods"/>
+                  <StackPanel x:Name="ModFilters"/>
+                </DockPanel>
+              </Border>
+              <Grid Grid.Column="1" Margin="18,0,0,0">
+                <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition/></Grid.RowDefinitions>
+                <Grid VerticalAlignment="Top" Height="40">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+                  <Grid Margin="0,0,12,0">
+                    <TextBox x:Name="Query" Padding="40,10,37,8" Style="{StaticResource ModernTextBoxStyle}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}" TextChanged="FilterChanged" FontSize="14"/>
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Highlight}" Text="&#xE721;" Margin="14,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="ModHint" Text="Найти мод…" Margin="42,0" Foreground="#A4B5CB" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <Button x:Name="ClearQuery" Content="✕" HorizontalAlignment="Right" Style="{StaticResource WinCtrlButtonStyle}" Click="ClearSearch"/>
+                  </Grid>
+                  <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" CornerRadius="10" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
+                    <DockPanel Margin="12,0,3,0">
+                      <TextBlock Text="Звук смерти" Foreground="#D0DBEF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                      <ComboBox x:Name="DeathChoice" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="DeathChanged"><ComboBoxItem Content="Roblox"/><ComboBoxItem Content="8-bit"/><ComboBoxItem Content="Выбрать файл…"/></ComboBox>
+                    </DockPanel>
+                  </Border>
+                </Grid>
+                <ScrollViewer Grid.Row="1" x:Name="ModScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <UniformGrid x:Name="ModGrid" Columns="2" Margin="0,0,4,0"/>
+                </ScrollViewer>
+                <StackPanel Grid.Row="1" x:Name="NoMods" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <TextBlock Text="Ничего не найдено" FontSize="20" FontWeight="SemiBold" Foreground="White"/>
+                  <Button Content="Показать все моды" Style="{StaticResource PillButtonStyle}" Click="ShowAllMods" Margin="0,16,0,0"/>
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </Grid>
+          <Grid x:Name="HomePage" Margin="14,6,14,12">
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="102"/></Grid.RowDefinitions>
+            <Grid Margin="0,0,0,18">
+              <Border CornerRadius="24" BorderThickness="1" BorderBrush="{DynamicResource EdgeBrush}">
+                <Border.Background>
+                  <RadialGradientBrush Center="0.76,0.44" GradientOrigin="0.76,0.44" RadiusX="0.55" RadiusY="1">
+                    <GradientStop Color="{DynamicResource DeepColor}"/>
+                    <GradientStop Color="{DynamicResource StageColor}" Offset="0.64"/>
+                    <GradientStop Color="#B0090E1C" Offset="1"/>
+                  </RadialGradientBrush>
+                </Border.Background>
+              </Border>
+              <Grid Width="490" HorizontalAlignment="Right" Margin="0,4,12,4">
+                <Ellipse Width="390" Height="390" Stroke="#24FFFFFF" StrokeThickness="1"/>
+                <Ellipse Width="338" Height="338" Stroke="#30FFFFFF" StrokeDashArray="1 6" StrokeThickness="2"/>
+                <Ellipse Width="325" Height="47" VerticalAlignment="Bottom" Margin="0,0,0,36" Stroke="{DynamicResource Highlight}" Opacity="0.75">
+                  <Ellipse.Fill><RadialGradientBrush><GradientStop Color="{DynamicResource AccentColor}"/><GradientStop Color="#150B1030" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="270" Height="30" VerticalAlignment="Bottom" Margin="0,0,0,45" Fill="#98050A1E" Stroke="#65FFFFFF"/>
+                <Image x:Name="AvatarArt" IsHitTestVisible="False" VerticalAlignment="Bottom" Margin="8,0,8,65" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                  <Image.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="10" Opacity=".45"/></Image.Effect>
+                </Image>
+                <Grid x:Name="ModelStage" Visibility="Collapsed" Margin="10,0,10,36" Background="Transparent" Cursor="SizeWE" Focusable="True" MouseLeftButtonDown="StartTurn" MouseMove="Turn" MouseLeftButtonUp="EndTurn" MouseWheel="Zoom" KeyDown="TurnKey">
+                  <Viewport3D x:Name="AvatarViewport" IsHitTestVisible="False">
+                    <Viewport3D.Camera><OrthographicCamera x:Name="Lens" Position="0,0,5" LookDirection="0,0,-1" UpDirection="0,1,0" Width="1.42"/></Viewport3D.Camera>
+                    <ModelVisual3D><ModelVisual3D.Content>
+                      <Model3DGroup>
+                        <AmbientLight Color="#A8A9B2"/>
+                        <DirectionalLight Color="#88857E" Direction="0.4,-0.65,-1"/>
+                        <DirectionalLight Color="#668ACE" Direction="-0.5,-0.4,1"/>
+                      </Model3DGroup>
+                    </ModelVisual3D.Content></ModelVisual3D>
+                    <ModelVisual3D x:Name="Figure">
+                      <ModelVisual3D.Transform>
+                        <Transform3DGroup>
+                          <RotateTransform3D><RotateTransform3D.Rotation><AxisAngleRotation3D x:Name="Yaw" Axis="0,1,0"/></RotateTransform3D.Rotation></RotateTransform3D>
+                          <RotateTransform3D><RotateTransform3D.Rotation><AxisAngleRotation3D x:Name="Pitch" Axis="1,0,0"/></RotateTransform3D.Rotation></RotateTransform3D>
+                        </Transform3DGroup>
+                      </ModelVisual3D.Transform>
+                    </ModelVisual3D>
+                  </Viewport3D>
+                </Grid>
+                <Border x:Name="ModelTools" Background="#EA0C152B" CornerRadius="16" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4" Visibility="Collapsed"><StackPanel Orientation="Horizontal">
+                  <Button x:Name="SwitchView" Click="SwitchModel" Content="2D" Style="{StaticResource LinkNav}" FontSize="12"/>
+                  <Button x:Name="TurnLeft" Click="StepTurn" Content="⟵" Style="{StaticResource LinkNav}"/>
+                  <Button x:Name="CenterView" Click="ResetTurn" Style="{StaticResource LinkNav}" FontSize="12"/>
+                  <Button x:Name="TurnRight" Click="StepTurn" Content="⟶" Style="{StaticResource LinkNav}"/>
+                  <Button x:Name="ExactView" Click="CloudModel" Style="{StaticResource LinkNav}" FontSize="12" Foreground="{DynamicResource Highlight}"/>
+                </StackPanel></Border>
+                <Viewbox x:Name="AvatarPlaceholder" Height="285" VerticalAlignment="Bottom" Margin="0,0,0,46">
+                  <Canvas Width="232" Height="300">
+                    <Canvas.Effect><DropShadowEffect BlurRadius="25" Color="#071432" ShadowDepth="9" Opacity=".54"/></Canvas.Effect>
+                    <Canvas.Resources>
+                      <LinearGradientBrush x:Key="Shell" StartPoint="0,0" EndPoint=".85,1">
+                        <GradientStop Color="#FFFFFF"/><GradientStop Color="#BBCFFF" Offset=".54"/><GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Canvas.Resources>
+                    <Rectangle Canvas.Left="55" Canvas.Top="221" Width="56" Height="66" RadiusX="12" RadiusY="12" Fill="{StaticResource Shell}"/>
+                    <Rectangle Canvas.Left="121" Canvas.Top="221" Width="56" Height="66" RadiusX="12" RadiusY="12" Fill="{StaticResource Shell}"/>
+                    <Rectangle Canvas.Left="49" Canvas.Top="121" Width="134" Height="96" RadiusX="19" RadiusY="19" Fill="{StaticResource Shell}"/>
+                    <Rectangle Canvas.Left="2" Canvas.Top="124" Width="41" Height="100" RadiusX="15" RadiusY="15" Fill="{StaticResource Shell}" RenderTransformOrigin=".5,0"><Rectangle.RenderTransform><RotateTransform Angle="7"/></Rectangle.RenderTransform></Rectangle>
+                    <Rectangle Canvas.Left="189" Canvas.Top="124" Width="41" Height="100" RadiusX="15" RadiusY="15" Fill="{StaticResource Shell}" RenderTransformOrigin=".5,0"><Rectangle.RenderTransform><RotateTransform Angle="-7"/></Rectangle.RenderTransform></Rectangle>
+                    <Rectangle Canvas.Left="43" Canvas.Top="9" Width="146" Height="106" RadiusX="32" RadiusY="32" Fill="{StaticResource Shell}"/>
+                    <Rectangle Canvas.Left="54" Canvas.Top="31" Width="124" Height="64" RadiusX="24" RadiusY="24" Fill="#0B1832"/>
+                    <Rectangle Canvas.Left="85" Canvas.Top="49" Width="12" Height="27" RadiusX="6" RadiusY="6" Fill="{DynamicResource Highlight}"/>
+                    <Rectangle Canvas.Left="135" Canvas.Top="49" Width="12" Height="27" RadiusX="6" RadiusY="6" Fill="{DynamicResource Highlight}"/>
+                    <Image Source="/logo.png" Canvas.Left="86" Canvas.Top="139" Width="60" Height="60"/>
+                  </Canvas>
+                </Viewbox>
+              </Grid>
+              <StackPanel Width="450" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="44,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse x:Name="HeroStatusDot" Width="8" Height="8" Fill="#58E3B2" Margin="0,2,10,0"/>
+                  <TextBlock x:Name="HeroStatusBadge" Foreground="#D8E6FA" FontSize="13" VerticalAlignment="Center"/>
+                  <Button Style="{StaticResource WinCtrlButtonStyle}" Margin="6,0,0,0" Click="RefreshRoblox_Click" ToolTip="Roblox" Width="26" Height="26">
+                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                  </Button>
+                </StackPanel>
+                <TextBlock x:Name="WelcomeName" Text="Betterblox" FontSize="52" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="White" Margin="-2,6,0,0"/>
+                <TextBlock x:Name="ProfileInfo" Cursor="Hand" MouseLeftButtonDown="ProfileHeader" Foreground="{DynamicResource Highlight}" FontSize="16" TextWrapping="Wrap" Margin="0,2,0,24"/>
+                <StackPanel Orientation="Horizontal">
+                  <Button x:Name="HeroPlayButton" Style="{StaticResource PlayButtonStyle}" Click="Play_Click" Width="227" Height="58" Padding="16,0">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="17" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                      <TextBlock x:Name="PlayText" Text="Играть" MaxWidth="154" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Style="{StaticResource PillButtonStyle}" Margin="14,0,0,0" Height="58" Padding="21,0" Click="OpenSettings_Click">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                      <TextBlock Text="Настройки" FontSize="14"/>
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <TextBlock x:Name="HeroSubtitle" Foreground="#AEC2DC" FontSize="13" Margin="0,17,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="HomeToast" Foreground="{DynamicResource Highlight}" FontSize="12.5" TextWrapping="Wrap" MaxHeight="46"/>
+                <StackPanel x:Name="InstallProgressPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                  <TextBlock x:Name="InstallProgressText" Foreground="White" FontSize="12"/>
+                  <ProgressBar x:Name="InstallProgressBar" Height="6" Minimum="0" Maximum="100" Foreground="{DynamicResource Highlight}"/>
+                </StackPanel>
+              </StackPanel>
+              <Button x:Name="ProfileButton" Style="{StaticResource PillButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,18,0" Click="EditProfile" Padding="13,9">
+                <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="15"/>
+              </Button>
+            </Grid>
+            <UniformGrid Grid.Row="1" Columns="3">
+              
+              <Button Style="{StaticResource DashTile}" Click="OpenGraphics" Margin="0,0,9,0">
+                <Grid Margin="20,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Border Background="{DynamicResource TintBrush}" Width="46" Height="46" CornerRadius="14">
+                    <TextBlock Text="&#xE7F4;" Foreground="{DynamicResource Highlight}" FontFamily="Segoe MDL2 Assets" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="15,0,2,0" VerticalAlignment="Center">
+                    <TextBlock Text="Графика" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
+                    <TextBlock x:Name="FrameValue" Foreground="#AABBD4" FontSize="13" Margin="0,4,0,0"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" Foreground="#99C4D8EC" FontSize="14" VerticalAlignment="Center"/>
+                </Grid>
+              </Button>
+              <Button Style="{StaticResource DashTile}" Click="QuickMods" Margin="5,0,5,0">
+                <Grid Margin="20,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Border Background="{DynamicResource TintBrush}" Width="46" Height="46" CornerRadius="14">
+                    <TextBlock Text="&#xE74C;" Foreground="{DynamicResource Highlight}" FontFamily="Segoe MDL2 Assets" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="15,0,2,0" VerticalAlignment="Center">
+                    <TextBlock Text="Моды" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
+                    <TextBlock x:Name="ModValue" Foreground="#AABBD4" FontSize="13" Margin="0,4,0,0"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" Foreground="#99C4D8EC" FontSize="14" VerticalAlignment="Center"/>
+                </Grid>
+              </Button>
+              <Button Style="{StaticResource DashTile}" Click="LaunchStudio_Click" Margin="9,0,0,0">
+                <Grid Margin="20,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Border Background="{DynamicResource TintBrush}" Width="46" Height="46" CornerRadius="14">
+                    <TextBlock Text="&#xE70F;" Foreground="{DynamicResource Highlight}" FontFamily="Segoe MDL2 Assets" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="15,0,2,0" VerticalAlignment="Center">
+                    <TextBlock Text="Roblox Studio" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
+                    <TextBlock x:Name="StudioValue" Foreground="#AABBD4" FontSize="13" Margin="0,4,0,0"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" Foreground="#99C4D8EC" FontSize="14" VerticalAlignment="Center"/>
+                </Grid>
+              </Button>
+            </UniformGrid>
           </Grid>
 
-          <!-- ============================================================ -->
-          <!-- PAGE 2: ФАЙЛЫ                                                -->
+<!-- PAGE 2: ФАЙЛЫ                                                -->
           <!-- ============================================================ -->
           <Grid x:Name="FilesPage" Visibility="Collapsed">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -332,7 +482,7 @@
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
                   <RadioButton x:Name="SubTabIntegrations" Content="Интеграции" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
-                  <RadioButton x:Name="SubTabModding" Content="Моды" GroupName="SettingsSub"
+                  <RadioButton x:Name="SubTabModding" Content="Курсор и шрифт" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
                   <RadioButton x:Name="SubTabAppearance" Content="Оформление" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
@@ -445,20 +595,7 @@
                         </ComboBox>
                       </Grid>
 
-                      <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <StackPanel>
-                          <TextBlock Text="Качество текстур" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
-                          <TextBlock Text="DFIntTextureQualityOverride" Foreground="#88A8CE" FontSize="12"/>
-                        </StackPanel>
-                        <ComboBox x:Name="CmbTextureQuality" Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="SettingCombo_Changed">
-                          <ComboBoxItem Content="По умолчанию"/>
-                          <ComboBoxItem Content="0 (Минимум)"/>
-                          <ComboBoxItem Content="1 (Низкое)"/>
-                          <ComboBoxItem Content="2 (Среднее)"/>
-                          <ComboBoxItem Content="3 (Максимум)"/>
-                        </ComboBox>
-                      </Grid>
+                      
 
                       <Border Height="1" Background="{StaticResource BrushDivider}" Margin="0,4,0,14"/>
 
@@ -638,35 +775,7 @@
 
                     <!-- 4. МОДЫ -->
                     <StackPanel x:Name="PanelModding" Visibility="Collapsed">
-                      <TextBlock Text="Моды и Курсоры" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                      <TextBlock Text="Закрой Roblox перед заменой файлов. При конфликте останется последний выбранный мод." Foreground="#B4C5DA" Margin="0,0,0,14"/>
-                      <DockPanel Margin="0,0,0,12">
-                        <TextBlock Text="Поиск" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                        <ComboBox DockPanel.Dock="Right" x:Name="Filter" Width="155" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="FilterChanged" Margin="10,0,0,0">
-                          <ComboBoxItem Content="Все моды" IsSelected="True"/><ComboBoxItem Content="Избранное"/><ComboBoxItem Content="Включённые"/>
-                        </ComboBox>
-                        <TextBox x:Name="Query" Style="{StaticResource ModernTextBoxStyle}" TextChanged="FilterChanged"/>
-                      </DockPanel>
-                      <TextBlock x:Name="CountLabel" Foreground="{DynamicResource Highlight}" Margin="0,0,0,12"/>
-                      <UniformGrid x:Name="ModGrid" Columns="2" Margin="0,0,0,10">
-
-
-
-                        <Border CornerRadius="12" Background="#22152E52" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="10" Margin="6,0,0,6">
-                          <StackPanel><TextBlock Text="🔊 Звуки" Foreground="White" FontWeight="SemiBold"/><TextBlock Text="Звуки интерфейса и окружения" Foreground="#93B0D4" FontSize="10.5" TextWrapping="Wrap"/><Button Content="Открыть категорию" Tag="Звуки" Style="{StaticResource PillButtonStyle}" Margin="0,7,0,0" Click="OpenModCategory_Click"/></StackPanel>
-                        </Border>
-                        <Border CornerRadius="12" Background="#22152E52" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="10" Margin="0,0,6,6">
-                          <StackPanel><TextBlock Text="🧩 Интерфейс" Foreground="White" FontWeight="SemiBold"/><TextBlock Text="Иконки и элементы оформления клиента" Foreground="#93B0D4" FontSize="10.5" TextWrapping="Wrap"/><Button Content="Открыть категорию" Tag="Интерфейс" Style="{StaticResource PillButtonStyle}" Margin="0,7,0,0" Click="OpenModCategory_Click"/></StackPanel>
-                        </Border>
-                        <Border CornerRadius="12" Background="#22152E52" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="10" Margin="6,0,0,6">
-                          <StackPanel><TextBlock Text="📦 Прочее" Foreground="White" FontWeight="SemiBold"/><TextBlock Text="Другие совместимые замены файлов" Foreground="#93B0D4" FontSize="10.5" TextWrapping="Wrap"/><Button Content="Открыть категорию" Tag="Прочее" Style="{StaticResource PillButtonStyle}" Margin="0,7,0,0" Click="OpenModCategory_Click"/></StackPanel>
-                        </Border>
-                      </UniformGrid>
-                      <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                        <Button Content="Установить ZIP-мод" Style="{StaticResource AccentPillButtonStyle}" Margin="0,0,8,0" Click="InstallModZip_Click"/>
-                        <Button Content="Открыть папку модов" Style="{StaticResource PillButtonStyle}" Click="OpenModsFolder_Click"/>
-                      </StackPanel>
-                      <TextBlock Text="Моды и Курсоры" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                      <TextBlock Text="Курсор и шрифт" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
                       <TextBlock Text="Настройка курсора и дополнительных визуальных параметров Roblox." Foreground="{DynamicResource Highlight}" FontSize="12.5" Margin="0,0,0,16"/>
 
                       <!-- Live Cursor Preview Card -->
@@ -721,11 +830,7 @@
                           <TextBlock Text="Стандартный размер Roblox: 64 px. Можно сделать меньше (24–48 px) или крупнее (80–128 px)." Foreground="#88A8CE" FontSize="11.5" Margin="0,6,0,0"/>
                         </StackPanel>
                       </Border>
-                      <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Звук смерти" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Column="1" x:Name="DeathChoice" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="DeathChanged"><ComboBoxItem Content="Roblox"/><ComboBoxItem Content="8-bit"/><ComboBoxItem Content="Выбрать файл…"/></ComboBox>
-                      </Grid>
+
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBlock Text="Свои звуки (выбрать папку)" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -790,10 +895,7 @@
                         <CheckBox x:Name="ChkShowLogo" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
-                      <StackPanel Margin="0,0,0,10">
-                        <TextBlock Text="Имя пользователя в шапке" Foreground="White" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                        <TextBox x:Name="TxtDisplayName" Style="{StaticResource ModernTextBoxStyle}" Width="300" HorizontalAlignment="Left" TextChanged="SettingText_Changed"/>
-                      </StackPanel>
+                      
                     </StackPanel>
 
                     <!-- 6. ЗАПУСК И КЛИЕНТ -->
@@ -902,4 +1004,3 @@
     </Grid>
   </Border>
 </Window>
-

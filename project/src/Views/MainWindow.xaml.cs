@@ -38,6 +38,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        _settings = LauncherSettings.Load();
         InitializeComponent();
         InitStudio();
         _settingsSaveTimer.Tick += (_, _) =>
@@ -46,7 +47,6 @@ public partial class MainWindow : Window
             try { _settings.Save(); SettingsSavedHint.Text = "Сохранено"; }
             catch { SettingsSavedHint.Text = "Ошибка сохранения"; }
         };
-        _settings = LauncherSettings.Load();
         ListFastFlags.ItemsSource = _fastFlags;
 
         using (var preferences = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\BetterBlox", true))
@@ -66,7 +66,8 @@ public partial class MainWindow : Window
         ApplyThemeVisuals();
         RefreshRobloxInfo();
 
-        Loaded += (_,_) => TranslateUi();
+        Loaded += async (_,_) => { TranslateUi(); await LoadProfileAsync(); };
+        Activated += CheckActiveProfile;
         Closing += MainWindow_Closing;
         Closed += MainWindow_Closed;
     }
@@ -167,6 +168,8 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closed(object? sender, EventArgs e)
     {
+        _cloudRequest?.Cancel();
+        _profileRequest?.Cancel();
         _settingsSaveTimer.Stop();
         try { _settings.Save(); } catch { }
         DisposeTrayIcon();
@@ -188,6 +191,8 @@ public partial class MainWindow : Window
     {
         if (HomePage is null || FilesPage is null || SettingsPage is null) return;
 
+        ModsPage.Visibility = TabMods.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (TabMods.IsChecked == true) BuildBuiltinMods();
         bool showHome = TabHome.IsChecked == true;
         HomePage.Visibility = showHome ? Visibility.Visible : Visibility.Collapsed;
         FilesPage.Visibility = TabFiles.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -195,13 +200,15 @@ public partial class MainWindow : Window
 
         ParticleScene.Opacity = showHome ? 1.0 : 0.36;
 
+        if (showHome) UpdateDashboard();
         if (TabFiles.IsChecked == true)
             RefreshRobloxInfo();
     }
 
     private void OpenSettings_Click(object sender, RoutedEventArgs e)
     {
-        TabHome.IsChecked = TabFiles.IsChecked = false;
+        TabHome.IsChecked = TabFiles.IsChecked = TabMods.IsChecked = false;
+        ModsPage.Visibility = Visibility.Collapsed;
         HomePage.Visibility = Visibility.Collapsed;
         FilesPage.Visibility = Visibility.Collapsed;
         SettingsPage.Visibility = Visibility.Visible;
@@ -246,17 +253,7 @@ public partial class MainWindow : Window
         _playerInfo = RobloxService.InspectInstall("RobloxPlayerBeta.exe", _settings.CustomRobloxPath);
         _studioInfo = RobloxService.InspectInstall("RobloxStudioBeta.exe");
 
-        HeroBadgeText.Text = _playerInfo.IsInstalled
-            ? $"Roblox Official • {_playerInfo.VersionName}"
-            : "Roblox Official";
-        HeroSubtitle.Text = _playerInfo.IsInstalled
-            ? "Готов к запуску напрямую через официальный Roblox."
-            : "Нажмите «Играть» — лаунчер сам скачает и установит официальный Roblox.";
-        string cursorLabel = _settings.CursorSet == "По умолчанию" && !_settings.DarkCursorEnabled
-            ? "" : $" • Курсор: {(_settings.CursorSet == "По умолчанию" ? "Тёмный" : _settings.CursorSet)}";
-        HeroStatusBadge.Text = _playerInfo.IsInstalled
-            ? $"Файлы проверены • FPS: {(_settings.FpsLimit == 0 ? "∞" : _settings.FpsLimit)}{cursorLabel}"
-            : "Автоустановка готова";
+        UpdateDashboard();
         HeroStatusDot.Fill = new SolidColorBrush(_playerInfo.IsInstalled
             ? MediaColor.FromRgb(74, 222, 128) : MediaColor.FromRgb(96, 178, 255));
 
@@ -285,7 +282,7 @@ public partial class MainWindow : Window
     private void RefreshRoblox_Click(object sender, RoutedEventArgs e)
     {
         RefreshRobloxInfo();
-        ShowToast("Список официальных установок Roblox обновлён.");
+        _ = LoadProfileAsync();
     }
 
     private async void Play_Click(object sender, RoutedEventArgs e)
@@ -480,6 +477,7 @@ public partial class MainWindow : Window
                     _settings = loaded;
                     _settings.CustomFastFlags ??= new();
                     LoadSettingsIntoUi();
+                    _ = LoadProfileAsync();
                     _settings.Save();
                     ApplyThemeVisuals();
                     ApplyCustomIconVisuals();
@@ -502,10 +500,6 @@ public partial class MainWindow : Window
     {
         _loadingUi = true;
 
-        HeaderUserName.Text = _settings.DisplayName;
-        UserInitialText.Text = string.IsNullOrWhiteSpace(_settings.DisplayName)
-            ? "U" : _settings.DisplayName[..1].ToUpperInvariant();
-        TxtDisplayName.Text = _settings.DisplayName;
         LogoBadge.Visibility = _settings.ShowLogoInHeader ? Visibility.Visible : Visibility.Collapsed;
         ParticleScene.IsAnimationEnabled = _settings.EnableParticles;
         TxtCustomIconPath.Text = _settings.CustomIconPath;
@@ -522,7 +516,6 @@ public partial class MainWindow : Window
         SelectComboText(CmbRenderMode, _settings.RenderingMode);
         SelectComboText(CmbMsaa, _settings.MsaaSamples);
         SelectComboText(CmbLighting, _settings.LightingTechnology);
-        SelectComboText(CmbTextureQuality, _settings.TextureQuality);
         ChkDisableShadows.IsChecked = _settings.DisableShadows;
         ChkDisablePostFx.IsChecked = _settings.DisablePostFx;
         ChkDisableGrass.IsChecked = _settings.DisableGrass;
@@ -549,6 +542,7 @@ public partial class MainWindow : Window
         TxtCustomCursor.Text = _settings.CustomCursorPath;
         SliderCursorSize.Value = Math.Clamp(_settings.CursorSize, 24, 128);
         LblCursorSize.Text = $"{(int)SliderCursorSize.Value} px";
+        _settings.EnabledBuiltinMods ??= new();
         DeathChoice.SelectedIndex = _settings.OldOofSound ? 2 : _settings.EnabledBuiltinMods.Contains("snd_death") ? 1 : 0;
         UpdateSoundName();
         ChkOldSounds.IsChecked = _settings.OldUiSounds;
@@ -585,6 +579,7 @@ public partial class MainWindow : Window
         _settings.Favorites.RemoveAll(id => !BuiltinMods.All.Any(m => m.Id == id));
         LoadStudio();
         BuildBuiltinMods();
+        UpdateDashboard();
 
         _loadingUi = false;
         RefreshJsonPreview();
@@ -597,9 +592,6 @@ public partial class MainWindow : Window
         bool prevTray = _settings.EnableTrayIcon;
         string prevTheme = _settings.Theme;
 
-        _settings.DisplayName = string.IsNullOrWhiteSpace(TxtDisplayName.Text) ? Environment.UserName : TxtDisplayName.Text.Trim();
-        HeaderUserName.Text = _settings.DisplayName;
-        UserInitialText.Text = _settings.DisplayName[..1].ToUpperInvariant();
 
         // Engine
         _settings.FpsLimit = ChkUnlimitedFps.IsChecked == true ? 0 : (int)SliderFps.Value;
@@ -608,7 +600,6 @@ public partial class MainWindow : Window
         _settings.RenderingMode = GetComboText(CmbRenderMode, "По умолчанию");
         _settings.MsaaSamples = GetComboText(CmbMsaa, "По умолчанию");
         _settings.LightingTechnology = GetComboText(CmbLighting, "По умолчанию");
-        _settings.TextureQuality = GetComboText(CmbTextureQuality, "По умолчанию");
         _settings.DisableShadows = ChkDisableShadows.IsChecked == true;
         _settings.DisablePostFx = ChkDisablePostFx.IsChecked == true;
         _settings.DisableGrass = ChkDisableGrass.IsChecked == true;
@@ -953,7 +944,7 @@ public partial class MainWindow : Window
     private void UpdateSoundName()
     {
         ((ComboBoxItem)DeathChoice.Items[2]).Content = DeathChoice.SelectedIndex == 2
-            ? Path.GetFileName(_settings.DeathSoundPath) : "Выбрать файл…";
+            ? Path.GetFileName(_settings.DeathSoundPath) : L("Выбрать файл…","Choose file…");
     }
 
     private void DeathChanged(object sender, SelectionChangedEventArgs e)
@@ -1159,7 +1150,8 @@ public partial class MainWindow : Window
         if (MessageBox.Show("Сбросить все настройки BetterBlox?", "BetterBlox",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
-        _settings = new LauncherSettings();
+        _settings = new LauncherSettings { SetupDone = true };
+        _ = LoadProfileAsync();
         _settings.Save();
         LoadSettingsIntoUi();
         ApplyThemeVisuals();
@@ -1190,5 +1182,3 @@ public partial class MainWindow : Window
         return fallback;
     }
 }
-
-

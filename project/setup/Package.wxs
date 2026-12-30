@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="BetterBlox" Manufacturer="BetterBlox" Version="2.2.3" UpgradeCode="CEF029E9-0C35-4708-A7D3-4CEAADAF7569" Scope="perUser" Codepage="1251">
+  <Package Name="BetterBlox" Manufacturer="BetterBlox" Version="2.4.0" UpgradeCode="CEF029E9-0C35-4708-A7D3-4CEAADAF7569" Scope="perUser" Codepage="1251">
     <MajorUpgrade DowngradeErrorMessage="A newer version of BetterBlox is installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="none"/>
     <Icon Id="BetterBlox.ico" SourceFile="../src/Assets/logo.ico"/>
@@ -37,7 +37,7 @@
 <TextStyle Id="Normal" FaceName="Segoe UI" Size="10"/>
 <TextStyle Id="Heading" FaceName="Segoe UI" Size="16" Bold="yes"/>
 <Property Id="DefaultUIFont" Value="Normal"/>
-<Dialog Id="Language" Width="370" Height="218" Title="BetterBlox 2.2.3">
+<Dialog Id="Language" Width="370" Height="218" Title="BetterBlox 2.4.0">
 <Control Id="Brand" Type="Text" X="22" Y="16" Width="320" Height="30" Text="{&amp;Heading}BetterBlox"/>
 <Control Id="Label" Type="Text" X="22" Y="56" Width="330" Height="22" Text="Language / Язык установки и лаунчера"/>
 <Control Id="Languages" Type="RadioButtonGroup" X="22" Y="83" Width="300" Height="59" Property="UILANG">
@@ -50,7 +50,7 @@
 <Publish Event="NewDialog" Value="OptionsRU" Condition='UILANG = "Russian"'/>
 </Control>
 <Control Id="Cancel" Type="PushButton" X="255" Y="172" Width="100" Height="28" Cancel="yes" Text="Cancel / Отмена"><Publish Event="EndDialog" Value="Exit"/></Control>
-</Dialog><Dialog Id="OptionsEN" Width="370" Height="218" Title="BetterBlox 2.2.3">
+</Dialog><Dialog Id="OptionsEN" Width="370" Height="218" Title="BetterBlox 2.4.0">
 <Control Id="Title" Type="Text" X="22" Y="14" Width="335" Height="34" Text="{&amp;Heading}Installation options"/>
 <Control Id="Desktop" Type="CheckBox" Property="ADDDESKTOP" CheckBoxValue="1" X="22" Y="56" Width="325" Height="21" Text="Create a desktop shortcut"/>
 <Control Id="Menu" Type="CheckBox" Property="ADDMENU" CheckBoxValue="1" X="22" Y="86" Width="325" Height="21" Text="Add to the Start menu"/>
@@ -58,7 +58,7 @@
 <Control Id="Back" Type="PushButton" X="16" Y="172" Width="90" Height="28" Text="Back"><Publish Event="NewDialog" Value="Language"/></Control>
 <Control Id="Install" Type="PushButton" X="140" Y="172" Width="110" Height="28" Default="yes" Text="Install"><Publish Event="EndDialog" Value="Return"/></Control>
 <Control Id="Cancel" Type="PushButton" X="255" Y="172" Width="100" Height="28" Cancel="yes" Text="Cancel"><Publish Event="EndDialog" Value="Exit"/></Control>
-</Dialog><Dialog Id="OptionsRU" Width="370" Height="218" Title="BetterBlox 2.2.3">
+</Dialog><Dialog Id="OptionsRU" Width="370" Height="218" Title="BetterBlox 2.4.0">
 <Control Id="Title" Type="Text" X="22" Y="14" Width="335" Height="34" Text="{&amp;Heading}Параметры установки"/>
 <Control Id="Desktop" Type="CheckBox" Property="ADDDESKTOPRU" CheckBoxValue="1" X="22" Y="56" Width="325" Height="21" Text="Создать ярлык на рабочем столе"/>
 <Control Id="Menu" Type="CheckBox" Property="ADDMENURU" CheckBoxValue="1" X="22" Y="86" Width="325" Height="21" Text="Добавить в меню «Пуск»"/>
@@ -86,5 +86,3 @@
 
 </InstallUISequence></UI></Package>
 </Wix>
-
-

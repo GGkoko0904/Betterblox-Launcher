@@ -13,7 +13,7 @@ namespace BetterBlox;
 public partial class MainWindow
 {
     static readonly (string Name,string Base,string Accent)[] Palettes = {
-        ("Сине-белая","08142B","60B9FF"), ("Тёмная","111217","D6DAE4"),
+        ("Сине-белая","101932","6FADFF"), ("Тёмная","111217","D6DAE4"),
         ("Глубокий океан","04212F","38D9C6"), ("Ледяной неон","072134","86EDFF"),
         ("Аметист","201336","BD93FF"), ("Сакура","301425","FF92C9"),
         ("Закат","301910","FF996B"), ("Изумруд","09261E","64EBAD"),
@@ -23,7 +23,8 @@ public partial class MainWindow
     static readonly string[] FontsList = {"Segoe UI","Calibri","Arial","Verdana","Tahoma","Trebuchet MS","Georgia","Consolas"};
     static Color Hex(string v) => (Color)ColorConverter.ConvertFromString("#"+v);
     static Color Scale(Color c,double k,byte alpha=255) => Color.FromArgb(alpha,(byte)(c.R*k),(byte)(c.G*k),(byte)(c.B*k));
-    void QuickMods(object sender,RoutedEventArgs e) { SubTabModding.IsChecked=true; OpenSettings_Click(sender,e); }
+    void QuickMods(object sender,RoutedEventArgs e) => TabMods.IsChecked=true;
+    void MoreMods(object sender,RoutedEventArgs e) { SubTabModding.IsChecked=true; OpenSettings_Click(sender,e); }
     void QuickStyle(object sender,RoutedEventArgs e) { SubTabAppearance.IsChecked=true; OpenSettings_Click(sender,e); }
     void InitStudio()
     {
@@ -54,7 +55,6 @@ public partial class MainWindow
         Studio.Children.Clear();
         var s=_settings;
         s.Theme=GetComboText(CmbTheme,Palettes[0].Name);
-        s.Scene=Math.Clamp(s.Scene,0,3);
         s.Typeface=Math.Clamp(s.Typeface,0,FontsList.Length-1);
         void Row(string name,FrameworkElement control)
         {
@@ -84,8 +84,8 @@ public partial class MainWindow
         var top=new DockPanel { Margin=new Thickness(0,0,0,14) };
         var preview=ActionButton("На главную",()=>BackToHome_Click(this,new RoutedEventArgs()));
         var reset=ActionButton("Сбросить стиль",()=>{
-            s.Theme=Palettes[0].Name;s.Accent=s.Wallpaper="";s.Scene=s.Typeface=0;s.Corners=16;
-            s.Stars=110;s.Speed=100;s.PlanetScale=90;s.PanelAlpha=94;s.Tint=55;s.PlayLabel="Играть";
+            s.Theme=Palettes[0].Name;s.Accent=s.Wallpaper="";s.Typeface=0;s.Corners=16;
+            s.Stars=110;s.Speed=100;s.AvatarScale=100;s.PanelAlpha=94;s.Tint=55;s.PlayLabel="Играть";
             ChkParticles.IsChecked=true;
             CmbTheme.SelectedIndex=0; LoadStudio(); CommitStyle();
         });
@@ -136,8 +136,7 @@ public partial class MainWindow
         filename.MaxWidth=210;filename.TextTrimming=TextTrimming.CharacterEllipsis;files.Children.Add(filename);
         Row("Фон окна",files);
         Range("Затемнение обоев",0,100,s.Tint,i=>s.Tint=i,"%");
-        Choose("Сцена",new[]{"Сатурн","Планета","Звёзды","Без частиц"},s.Scene,i=>s.Scene=i);
-        Range("Размер планеты",40,120,s.PlanetScale,i=>s.PlanetScale=i,"%");
+        Range("Размер аватара",60,110,s.AvatarScale,i=>s.AvatarScale=i,"%");
         Range("Скорость движения",0,250,s.Speed,i=>s.Speed=i,"%");
         Range("Количество звёзд",0,150,s.Stars,i=>s.Stars=i);
     }
@@ -174,13 +173,14 @@ public partial class MainWindow
         }
         WallpaperLayer.Opacity=1-s.Tint/100d;
         FontFamily=new FontFamily(FontsList[s.Typeface]);
-        PlayText.Text=string.IsNullOrWhiteSpace(s.PlayLabel)?"Играть":s.PlayLabel;
-        ParticleScene.Scene=s.Scene;
-        ParticleScene.Visibility=s.Scene==3?Visibility.Collapsed:Visibility.Visible;
+        PlayText.Text=string.IsNullOrWhiteSpace(s.PlayLabel)||s.PlayLabel=="Играть"?L("Играть","Play"):s.PlayLabel;
+        Resources["StageColor"]=Scale(bg,1.45,209);
+        SetZoom();
+        AvatarArt.Height=327*s.AvatarScale/100d;
+        AvatarPlaceholder.Height=285*s.AvatarScale/100d;
         ParticleScene.Stars=s.Stars;
         ParticleScene.Speed=s.Speed/100d;
-        ParticleScene.PlanetScale=s.PlanetScale/100d;
-        ParticleScene.Recolor(accent);
+        ParticleScene.Accent=new SolidColorBrush(bright);
         ParticleScene.InvalidateVisual();
     }
 }

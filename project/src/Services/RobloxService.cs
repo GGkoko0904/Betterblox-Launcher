@@ -370,17 +370,6 @@ public static class RobloxService
             case "Future": flags["FFlagDebugForceFutureIsBrightPhase3"] = true; break;
         }
 
-        // Texture Quality
-        if (settings.TextureQuality != "По умолчанию")
-        {
-            int level = settings.TextureQuality[0] - '0';
-            if (level >= 0 && level <= 3)
-            {
-                flags["DFFlagTextureQualityOverrideEnabled"] = true;
-                flags["DFIntTextureQualityOverride"] = level;
-            }
-        }
-
         if (settings.DisableShadows)
             flags["FIntRenderShadowIntensity"] = 0;
 

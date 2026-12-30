@@ -83,9 +83,16 @@ public partial class MainWindow
                 if(child is DependencyObject obj) Visit(obj);
         }
         Visit(this);
+        BuildBuiltinMods();
+        UpdateModelUi();
+        UpdateSoundName();
+        UpdateDashboard();
+        UpdateProfileLabels();
     }
     static readonly Dictionary<string,string> EnglishLabels=new()
     {
+        ["Библиотека модов"]="Mod library",["Папка модов"]="Mods folder",["＋  Импорт ZIP"]="＋  Import ZIP",["Найти мод…"]="Search mods…",["Ничего не найдено"]="No matches",["Показать все моды"]="Show all mods",["Курсор и шрифт"]="Cursor and font",
+        ["Закрой Roblox перед изменениями. При конфликте останется последний выбранный мод."]="Close Roblox before editing. If mods conflict, the last selection wins.",
         ["Главная"]="Home",["Моды"]="Mods",["Оформление"]="Appearance",["Файлы"]="Files",["Играть"]="Play",["Настройки"]="Settings",
         ["Настройки Roblox"]="Roblox settings",["Назад"]="Back",["Применить к Roblox"]="Apply to Roblox",
         ["Движок и Графика"]="Engine and graphics",["Интеграции"]="Integrations",["Запуск и Клиент"]="Launch and client",["Трей и Поведение"]="Tray and behavior",
@@ -93,9 +100,8 @@ public partial class MainWindow
         ["Звук смерти"]="Death sound",["Выбрать файл…"]="Choose file…",["Открыть категорию"]="Open category",["Установить ZIP-мод"]="Install ZIP mod",["Открыть папку модов"]="Open mods folder",
         ["🔊 Звуки"]="Sounds",["🧩 Интерфейс"]="Interface",["📦 Прочее"]="Other",
         ["Язык игры при запуске Roblox"]="Roblox game language",["По умолчанию"]="Default",["Пресет:"]="Preset",["Максимум FPS"]="Maximum FPS",["Баланс"]="Balanced",["Экономия ресурсов"]="Power saving",["Ультра графика"]="Ultra",
-        ["Качество текстур"]="Texture quality",["Сглаживание (MSAA)"]="Anti-aliasing (MSAA)",["Технология освещения"]="Lighting technology",["Без ограничения FPS (9999)"]="Unlimited FPS (9999)",["Показывать счётчик FPS в игре"]="Show FPS in game",
+        ["Сглаживание (MSAA)"]="Anti-aliasing (MSAA)",["Технология освещения"]="Lighting technology",["Без ограничения FPS (9999)"]="Unlimited FPS (9999)",["Показывать счётчик FPS в игре"]="Show FPS in game",
         ["Проверенные файлы"]="Verified files",["Обновить список"]="Refresh",["Место на диске"]="Disk space",["Проверить место"]="Check storage",["Открыть папку"]="Open folder",["Очистить кэш"]="Clear cache",["Импорт"]="Import",["Экспорт"]="Export",
-        ["Набор курсора"]="Cursor set",["Применить сейчас"]="Apply now",["На главную"]="Home",["Сбросить стиль"]="Reset style",["Шрифт меню"]="Menu font",["Акцент"]="Accent",["Скругление"]="Corner radius",["Плотность панелей"]="Panel opacity",["Текст кнопки запуска"]="Play button text",["Фон окна"]="Wallpaper",["Выбрать обои"]="Choose image",["Убрать"]="Remove",["Сцена"]="Scene",["Свой цвет"]="Custom color",["Размер планеты"]="Planet size",["Скорость движения"]="Animation speed",["Количество звёзд"]="Stars",["Затемнение обоев"]="Wallpaper dimming",["Анимация фона"]="Animate background"
+        ["Набор курсора"]="Cursor set",["Применить сейчас"]="Apply now",["На главную"]="Home",["Сбросить стиль"]="Reset style",["Шрифт меню"]="Menu font",["Акцент"]="Accent",["Скругление"]="Corner radius",["Плотность панелей"]="Panel opacity",["Текст кнопки запуска"]="Play button text",["Фон окна"]="Wallpaper",["Выбрать обои"]="Choose image",["Убрать"]="Remove",["Сцена"]="Scene",["Свой цвет"]="Custom color",["Размер аватара"]="Avatar size",["Графика"]="Graphics",["Скорость движения"]="Animation speed",["Количество звёзд"]="Stars",["Затемнение обоев"]="Wallpaper dimming",["Анимация фона"]="Animate background"
     };
 }
-

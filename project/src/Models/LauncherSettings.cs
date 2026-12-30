@@ -16,19 +16,18 @@ public class LauncherSettings
 {
     public string Accent { get; set; } = "";
     public string Wallpaper { get; set; } = "";
-    public int Scene { get; set; }
+    public long ProfileId { get; set; }
     public int Typeface { get; set; }
     public int Corners { get; set; } = 16;
     public int Tint { get; set; } = 55;
     public int PanelAlpha { get; set; } = 94;
     public int Speed { get; set; } = 100;
-    public int PlanetScale { get; set; } = 90;
+    public int AvatarScale { get; set; } = 100;
     public int Stars { get; set; } = 110;
     public string PlayLabel { get; set; } = "Играть";
     public List<string> Favorites { get; set; } = new();
 
     // Profile / UI
-    public string DisplayName { get; set; } = Environment.UserName;
     public bool SetupDone {get;set;}
     public string GameLanguage { get; set; } = "По умолчанию";
     public string Language { get; set; } = "English";
@@ -60,7 +59,6 @@ public class LauncherSettings
     public string RenderingMode { get; set; } = "По умолчанию";
     public string MsaaSamples { get; set; } = "По умолчанию";
     public string LightingTechnology { get; set; } = "По умолчанию";
-    public string TextureQuality { get; set; } = "По умолчанию";
     public bool DisableShadows { get; set; } = false;
     public bool DisablePostFx { get; set; } = false;
     public bool DisableGrass { get; set; } = false;
@@ -117,8 +115,6 @@ public class LauncherSettings
                 var loaded = JsonSerializer.Deserialize<LauncherSettings>(json);
                 if (loaded is not null)
                 {
-                    if (string.IsNullOrWhiteSpace(loaded.DisplayName))
-                        loaded.DisplayName = Environment.UserName;
                     loaded.CustomFastFlags ??= new List<FastFlagEntry>();
                     return loaded;
                 }
@@ -147,7 +143,6 @@ public class LauncherSettings
                 RenderingMode = "Direct3D 11";
                 MsaaSamples = "Выкл (0)";
                 LightingTechnology = "Voxel";
-                TextureQuality = "0 (Минимум)";
                 DisableShadows = true;
                 DisablePostFx = true;
                 DisableGrass = true;
@@ -162,7 +157,6 @@ public class LauncherSettings
                 RenderingMode = "Direct3D 11";
                 MsaaSamples = "Выкл (0)";
                 LightingTechnology = "Voxel";
-                TextureQuality = "1 (Низкое)";
                 DisableShadows = true;
                 DisablePostFx = true;
                 DisableGrass = true;
@@ -177,7 +171,6 @@ public class LauncherSettings
                 RenderingMode = "Direct3D 11";
                 MsaaSamples = "1x";
                 LightingTechnology = "ShadowMap";
-                TextureQuality = "2 (Среднее)";
                 DisableShadows = false;
                 DisablePostFx = true;
                 DisableGrass = false;
@@ -192,7 +185,6 @@ public class LauncherSettings
                 RenderingMode = "Vulkan";
                 MsaaSamples = "4x";
                 LightingTechnology = "Future";
-                TextureQuality = "3 (Максимум)";
                 DisableShadows = false;
                 DisablePostFx = false;
                 DisableGrass = false;
@@ -207,7 +199,6 @@ public class LauncherSettings
                 RenderingMode = "По умолчанию";
                 MsaaSamples = "По умолчанию";
                 LightingTechnology = "По умолчанию";
-                TextureQuality = "По умолчанию";
                 DisableShadows = false;
                 DisablePostFx = false;
                 DisableGrass = false;
