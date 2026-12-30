@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="BetterBlox" Manufacturer="BetterBlox" Version="2.6.0" UpgradeCode="CEF029E9-0C35-4708-A7D3-4CEAADAF7569" Scope="perUser" Codepage="1252">
+  <Package Name="BetterBlox" Manufacturer="BetterBlox" Version="2.7.0" UpgradeCode="CEF029E9-0C35-4708-A7D3-4CEAADAF7569" Scope="perUser" Codepage="1252">
     <MajorUpgrade DowngradeErrorMessage="A newer version of BetterBlox is installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="none"/>
     <Icon Id="BetterBlox.ico" SourceFile="../src/Assets/logo.ico"/>
@@ -37,7 +37,7 @@
 <TextStyle Id="Normal" FaceName="Segoe UI" Size="10"/>
 <TextStyle Id="Heading" FaceName="Segoe UI" Size="16" Bold="yes"/>
 <Property Id="DefaultUIFont" Value="Normal"/>
-<Dialog Id="OptionsEN" Width="370" Height="218" Title="BetterBlox 2.6.0">
+<Dialog Id="OptionsEN" Width="370" Height="218" Title="BetterBlox 2.7.0">
 <Control Id="Title" Type="Text" X="22" Y="14" Width="335" Height="34" Text="{&amp;Heading}Installation options"/>
 <Control Id="Desktop" Type="CheckBox" Property="ADDDESKTOP" CheckBoxValue="1" X="22" Y="56" Width="325" Height="21" Text="Create a desktop shortcut"/>
 <Control Id="Menu" Type="CheckBox" Property="ADDMENU" CheckBoxValue="1" X="22" Y="86" Width="325" Height="21" Text="Add to the Start menu"/>

@@ -20,6 +20,7 @@ public class LauncherSettings
     public int Typeface { get; set; }
     public int Corners { get; set; } = 16;
     public int Tint { get; set; } = 55;
+    public bool LiquidGlass { get; set; } = true;
     public int PanelAlpha { get; set; } = 94;
     public int Speed { get; set; } = 100;
     public int ClickSound { get; set; } = 1;

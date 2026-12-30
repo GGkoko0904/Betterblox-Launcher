@@ -18,9 +18,9 @@
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value><ControlTemplate TargetType="Button">
-          <Border x:Name="Surface" CornerRadius="{DynamicResource Round}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
+          <ctrl:GlassBorder x:Name="Surface" CornerRadius="{DynamicResource Round}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
             <ContentPresenter VerticalAlignment="Center"/>
-          </Border>
+          </ctrl:GlassBorder>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Surface" Property="Background" Value="{DynamicResource TintBrush}"/>
@@ -52,6 +52,7 @@
 
     <AdornerDecorator>
     <Grid x:Name="Scene">
+      <Border x:Name="GlassArt" Margin="1" CornerRadius="{DynamicResource Round}" IsHitTestVisible="False"/>
       <Border x:Name="WallpaperLayer" Margin="1" IsHitTestVisible="False"/>
       <ctrl:ParticleSceneControl x:Name="ParticleScene"/>
 
@@ -74,7 +75,7 @@
         </Grid.RowDefinitions>
 
         <!-- TOP FLOATING PILL NAVBAR (Главная, Файлы — Настройки перенесены к кнопке Играть) -->
-        <Border x:Name="TopNavbar" Grid.Row="0" Height="62" CornerRadius="{DynamicResource Round}" Background="#C8091529"
+        <ctrl:GlassBorder x:Name="TopNavbar" Grid.Row="0" Height="62" CornerRadius="{DynamicResource Round}" Background="#C8091529"
                 BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="14,0"
                 MouseLeftButtonDown="Header_MouseLeftButtonDown">
           <Grid>
@@ -131,7 +132,7 @@
               <Button Content="✕" Style="{StaticResource WinCtrlButtonStyle}" Click="Close_Click"/>
             </StackPanel>
           </Grid>
-        </Border>
+        </ctrl:GlassBorder>
 
         <!-- PAGE CONTAINER -->
         <Grid Grid.Row="1" Margin="0,14,0,0">
@@ -152,12 +153,12 @@
             </StackPanel>
             <Grid Grid.Row="1">
               <Grid.ColumnDefinitions><ColumnDefinition Width="226"/><ColumnDefinition/></Grid.ColumnDefinitions>
-              <Border Background="{DynamicResource PanelBrush}" CornerRadius="18" BorderThickness="1" BorderBrush="{DynamicResource EdgeBrush}" Padding="12,14">
+              <ctrl:GlassBorder Background="{DynamicResource PanelBrush}" CornerRadius="18" BorderThickness="1" BorderBrush="{DynamicResource EdgeBrush}" Padding="12,14">
                 <DockPanel>
                   <Button DockPanel.Dock="Bottom" Content="Cursor and font" Style="{StaticResource PillButtonStyle}" Click="MoreMods"/>
                   <StackPanel x:Name="ModFilters"/>
                 </DockPanel>
-              </Border>
+              </ctrl:GlassBorder>
               <Grid Grid.Column="1" Margin="18,0,0,0">
                 <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition/></Grid.RowDefinitions>
                 <Grid VerticalAlignment="Top" Height="40">
@@ -168,13 +169,14 @@
                     <TextBlock x:Name="ModHint" Text="Search mods…" Margin="42,0" Foreground="#A4B5CB" VerticalAlignment="Center" IsHitTestVisible="False"/>
                     <Button x:Name="ClearQuery" Content="✕" HorizontalAlignment="Right" Style="{StaticResource WinCtrlButtonStyle}" Click="ClearSearch"/>
                   </Grid>
-                  <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" CornerRadius="10" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
+                  <ctrl:GlassBorder Grid.Column="1" Background="{DynamicResource PanelBrush}" CornerRadius="10" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
                     <DockPanel Margin="12,0,3,0">
                       <TextBlock Text="Death sound" Foreground="#D0DBEF" VerticalAlignment="Center" Margin="0,0,10,0"/>
                       <ComboBox x:Name="DeathChoice" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="DeathChanged"><ComboBoxItem Content="Roblox"/><ComboBoxItem Content="8-bit"/><ComboBoxItem Content="Choose file…"/></ComboBox>
                     </DockPanel>
-                  </Border>
+                  </ctrl:GlassBorder>
                 </Grid>
+                <ctrl:GlassBorder Grid.Row="1" CornerRadius="16" IsHitTestVisible="False" Margin="0,0,12,0"/>
                 <ScrollViewer Grid.Row="1" x:Name="ModScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <UniformGrid x:Name="ModGrid" Columns="2" Margin="0,0,4,0"/>
                 </ScrollViewer>
@@ -188,7 +190,8 @@
           <Grid x:Name="HomePage" Margin="14,6,14,12">
             <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="102"/></Grid.RowDefinitions>
             <Grid Margin="0,0,0,18">
-              <Border CornerRadius="24" BorderThickness="1" BorderBrush="{DynamicResource EdgeBrush}">
+              <ctrl:GlassBorder x:Name="HeroGlass" CornerRadius="24" BorderThickness="1.3" BorderBrush="{DynamicResource EdgeBrush}" IsHitTestVisible="False"/>
+              <Border x:Name="HeroClassic" CornerRadius="24" BorderThickness="1" BorderBrush="{DynamicResource EdgeBrush}">
                 <Border.Background>
                   <RadialGradientBrush Center="0.76,0.44" GradientOrigin="0.76,0.44" RadiusX="0.55" RadiusY="1">
                     <GradientStop Color="{DynamicResource DeepColor}"/>
@@ -317,7 +320,7 @@
               <StackPanel MaxWidth="820" HorizontalAlignment="Center" Margin="0,12,0,18" Width="800">
                 <TextBlock Text="Files" Foreground="White" FontSize="34" FontWeight="Bold" Margin="6,0,0,18"/>
 
-                <Border CornerRadius="{DynamicResource Round}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}"
+                <ctrl:GlassBorder CornerRadius="{DynamicResource Round}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}"
                         BorderThickness="1" Padding="28,24">
                   <StackPanel>
                     <TextBlock Text="Verified files" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
@@ -407,7 +410,7 @@
                       </StackPanel>
                     </Grid>
                   </StackPanel>
-                </Border>
+                </ctrl:GlassBorder>
               </StackPanel>
             </ScrollViewer>
           </Grid>
@@ -443,7 +446,7 @@
             </Grid>
 
             <!-- Translucent Rounded Container -->
-            <Border Grid.Row="1" CornerRadius="{DynamicResource Round}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}"
+            <ctrl:GlassBorder Grid.Row="1" CornerRadius="{DynamicResource Round}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}"
                     BorderThickness="1" Padding="14">
               <Grid>
                 <Grid.ColumnDefinitions>
@@ -829,6 +832,20 @@
                     <StackPanel x:Name="PanelAppearance" Visibility="Collapsed">
                       <TextBlock Text="Appearance" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
                       <TextBlock Text="Your changes appear immediately and save automatically." Foreground="#AABAD1" Margin="0,0,0,14"/>
+                      <Border CornerRadius="15" Background="#40132540" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,12">
+                        <DockPanel>
+                          <Border DockPanel.Dock="Right" CornerRadius="19" Padding="2" Background="#73081224">
+                            <StackPanel Orientation="Horizontal">
+                              <RadioButton x:Name="GlassChoice" Style="{StaticResource NavTabStyle}" Click="SelectSurface" Content="Liquid Glass" ToolTip="Translucent panels with frosted edges"/>
+                              <RadioButton x:Name="ClassicChoice" Style="{StaticResource NavTabStyle}" Click="SelectSurface" Content="Classic" ToolTip="Original Betterblox appearance"/>
+                            </StackPanel>
+                          </Border>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Interface style" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
+                            <TextBlock Text="Keep your palette and wallpaper when switching styles." Foreground="#C3D2E8" FontSize="12" Margin="0,3,0,0"/>
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
                       <Border CornerRadius="15" Background="#481A2A45" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="16,13" Margin="0,0,0,18">
                         <Grid>
                           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -1004,7 +1021,7 @@
                   </Grid>
                 </ScrollViewer>
               </Grid>
-            </Border>
+            </ctrl:GlassBorder>
           </Grid>
         </Grid>
       </Grid>

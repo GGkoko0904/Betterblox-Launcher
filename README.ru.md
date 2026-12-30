@@ -1,14 +1,14 @@
-# Betterblox 2.6.0
+# Betterblox 2.7.0
 
 Betterblox — лаунчер Roblox для Windows x64, созданный с помощью вайбкодинга. Это независимый проект, Roblox Corporation не участвует в его разработке.
 
-[Скачать MSI для Windows x64](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.6.0/BetterBlox-Setup-2.6.0.msi) · [Исходники ZIP](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.6.0/BetterBlox-2.6.0-source.zip) · [English](README.md)
+[Скачать MSI для Windows x64](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.0/BetterBlox-Setup-2.7.0.msi) · [Исходники ZIP](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.0/BetterBlox-2.7.0-source.zip) · [English](README.md)
 
 ![Главное окно с публичным профилем Roblox](docs/home.png)
 
 ## Установка
 
-Запустите `BetterBlox-Setup-2.6.0.msi`. Выберите, где создать ярлыки и нужно ли открыть лаунчер после установки. Интерфейс лаунчера и установщика на английском. Язык игры можно выбрать в **Settings → Launch and client**.
+Запустите `BetterBlox-Setup-2.7.0.msi`. Выберите, где создать ярлыки и нужно ли открыть лаунчер после установки. Интерфейс лаунчера и установщика на английском. Язык игры можно выбрать в **Settings → Launch and client**.
 
 Если включены обе настройки трея, при закрытии окна Betterblox остаётся в трее без уведомления. Дважды щёлкните по значку, чтобы вернуть окно. Для полного выхода выберите **Exit** в меню значка. Чтобы лаунчер завершал работу при закрытии окна, отключите **Keep running in the system tray** в **Settings → Tray and behavior**.
 
@@ -17,6 +17,12 @@ Betterblox — лаунчер Roblox для Windows x64, созданный с �
 Лаунчер определяет последний локальный аккаунт по журналам Roblox Player и показывает статичное изображение аватара из Roblox. Нажмите на карандаш, чтобы ввести другое имя или ID для просмотра. Кнопка **Detect on this PC** возвращает автоматическое определение. Выбор профиля в лаунчере не меняет аккаунт или персонажа в игре.
 
 Кнопка **View Roblox profile** открывает профиль в браузере. Нажмите на значок R6 или R15, чтобы посмотреть надетые предметы и анимации. Данные можно обновить вручную. Лаунчер также проверяет их при возврате в окно через три минуты.
+
+## Стиль интерфейса
+
+**Liquid Glass** включён по умолчанию после установки и при переходе с предыдущих версий. Полупрозрачные панели размывают фон внутри лаунчера и подстраиваются под палитру и обои.
+
+Чтобы вернуть [прежний вид](docs/classic.png), откройте **Appearance → Interface style** и выберите **Classic**. Стиль меняется сразу, палитра, цвет акцента и обои сохраняются. Лаунчер запоминает выбор. Кнопка **Reset style** возвращает Liquid Glass и стандартные цвета.
 
 ## Звуки и эффекты кнопок
 
@@ -44,6 +50,6 @@ dotnet publish src/BetterBlox.csproj -c Release -o ../portable
 dotnet build setup/Installer.wixproj -c Release
 ```
 
-Лаунчер появится в `portable/BetterBlox.exe`, установщик — в `project/setup/bin/Release/BetterBlox-2.6.0-x64.msi`.
+Лаунчер появится в `portable/BetterBlox.exe`, установщик — в `project/setup/bin/Release/BetterBlox-2.7.0-x64.msi`.
 
 [Интерфейс](project/src/Views) · [Сервисы](project/src/Services) · [Настройки](project/src/Models) · [Установщик](project/setup)

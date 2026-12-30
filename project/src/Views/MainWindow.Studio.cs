@@ -29,6 +29,11 @@ public partial class MainWindow
     void InitStudio()
     {
         foreach(var p in Palettes) CmbTheme.Items.Add(new ComboBoxItem {Content=p.Name});
+        // The first arrange pass measures child panels before the scene has a size.
+        Scene.SizeChanged += (_, _) =>
+        {
+            if (_frosted != null) Resources["FrostedBackdrop"] = _frosted;
+        };
         var area=SystemParameters.WorkArea;
         double zoom=Math.Min(1,Math.Min(area.Width/1120,area.Height/680));
         if(zoom<1) {
@@ -54,6 +59,8 @@ public partial class MainWindow
     {
         Studio.Children.Clear();
         var s=_settings;
+        GlassChoice.IsChecked = s.LiquidGlass;
+        ClassicChoice.IsChecked = !s.LiquidGlass;
         s.Theme=GetComboText(CmbTheme,Palettes[0].Name);
         s.Typeface=Math.Clamp(s.Typeface,0,FontsList.Length-1);
         void Row(string name,FrameworkElement control)
@@ -84,6 +91,7 @@ public partial class MainWindow
         var top=new DockPanel { Margin=new Thickness(0,0,0,14) };
         var preview=ActionButton("Home",()=>BackToHome_Click(this,new RoutedEventArgs()));
         var reset=ActionButton("Reset style",()=>{
+            s.LiquidGlass=true;
             s.Theme=Palettes[0].Name;s.Accent=s.Wallpaper="";s.Typeface=0;s.Corners=16;
             s.Stars=110;s.Speed=100;s.AvatarScale=100;s.PanelAlpha=94;s.Tint=55;s.PlayLabel="Play";
             ChkParticles.IsChecked=true;
@@ -180,6 +188,7 @@ public partial class MainWindow
         ParticleScene.Stars=s.Stars;
         ParticleScene.Speed=s.Speed/100d;
         ParticleScene.Accent=new SolidColorBrush(bright);
+        ApplySurface(bg, accent, bright);
         ParticleScene.InvalidateVisual();
     }
 }
