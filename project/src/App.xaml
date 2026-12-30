@@ -92,7 +92,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Btn" CornerRadius="{DynamicResource Round}" BorderThickness="1" BorderBrush="#E5F4FF">
+            <Border x:Name="Btn" RenderTransformOrigin="0.5,0.5" CornerRadius="{DynamicResource Round}" BorderThickness="1" BorderBrush="#E5F4FF">
               <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                   <GradientStop Color="#FFFFFF" Offset="0"/>

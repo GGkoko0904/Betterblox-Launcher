@@ -13,11 +13,6 @@ public partial class MainWindow
 {
     private int modFilter;
     private readonly Dictionary<string,BitmapSource> previews = new();
-    private readonly string[] modLabels = {
-        "Quiet steps","Quiet jumps","8-bit death","Quiet explosions","Quiet falling","8-bit jump","Slider beep",
-        "Dot reticle","Green cross","Blue spinner","Ring reticle","Red dot","Yellow diamond","Pink spinner","Dotted spinner",
-        "Blue moon","Pink sun","Silent volume slider","Red moon","Green moon","Golden sun","Blue sun","Square moon"
-    };
 
     private static int Section(BuiltinMod m) => m.Id switch {
         "misc_slider" => 3,
@@ -75,8 +70,8 @@ public partial class MainWindow
     }
     private void BuildBuiltinMods()
     {
-        string[] names = {L("Все моды","All mods"),L("Избранное","Favorites"),L("Включённые","Enabled"),
-            L("Звуки","Sounds"),L("Прицелы","Reticles"),L("Загрузка","Loading"),L("Солнце и луна","Sun and moon")};
+        string[] names = {"All mods","Favorites","Enabled",
+            "Sounds","Reticles","Loading","Sun and moon"};
         string[] icons={"\uECA5","\uE734","\uE73E","\uE767","\uE1D2","\uE895","\uE706"};
         var all = BuiltinMods.All.Where(m=>m.Id!="snd_death").ToList();
         bool Match(BuiltinMod m,int i)=>i switch {0=>true,1=>_settings.Favorites.Contains(m.Id),
@@ -95,7 +90,7 @@ public partial class MainWindow
             row.Children.Add(new TextBlock{Text=names[i],VerticalAlignment=VerticalAlignment.Center,FontSize=14});
             var option=new RadioButton{Style=(Style)FindResource("SideTabStyle"),GroupName="Library",
                 Content=row,IsChecked=modFilter==idx,Padding=new Thickness(13,11,10,11)};
-            option.Checked+=(_,e)=>{modFilter=idx;FilterChanged(this,e);};
+            option.Click+=(_,e)=>{modFilter=idx;FilterChanged(this,e);};
             ModFilters.Children.Add(option);
         }
         var term=Query.Text.Trim();
@@ -105,8 +100,7 @@ public partial class MainWindow
         foreach(var mod in all.OrderBy(m=>Section(m)==4?0:Section(m)==3?1:Section(m)))
         {
             var group=Section(mod);
-            var en=modLabels[Array.IndexOf(BuiltinMods.All,mod)];
-            if(!Match(mod,modFilter)||!(mod.Name+" "+mod.Category+" "+names[group]+" "+en).Contains(term,StringComparison.OrdinalIgnoreCase))continue;
+            if(!Match(mod,modFilter)||!(mod.Name+" "+mod.Category+" "+names[group]).Contains(term,StringComparison.OrdinalIgnoreCase))continue;
             bool fav=Match(mod,1), on=Match(mod,2);
             var box=new Border{Margin=new Thickness(0,0,10,10),Height=93,Padding=new Thickness(14,10,10,10),
                 CornerRadius=new CornerRadius(16),BorderThickness=new Thickness(1)};
@@ -119,14 +113,14 @@ public partial class MainWindow
                 Background=new SolidColorBrush(Hex(group==3?"16333E":group==4?"192947":group==5?"1B2340":"060817")),
                 Child=Preview(mod,group)};
             line.Children.Add(preview);
-            string title=L(mod.Name.Replace(" (Shift Lock)",""),en);
+            string title=mod.Name;
             var toggle=new CheckBox{Style=(Style)FindResource("ToggleSwitchStyle"),IsChecked=on,Margin=new Thickness(6,0,6,0),ToolTip=title};
             System.Windows.Automation.AutomationProperties.SetName(toggle,title);
             toggle.Click+=(_,_)=>ToggleBuiltinMod(mod,toggle.IsChecked==true);
             DockPanel.SetDock(toggle,Dock.Right);line.Children.Add(toggle);
             var star=new Button{Content=fav?"★":"☆",Style=(Style)FindResource("WinCtrlButtonStyle"),
                 FontSize=20,Foreground=fav?Brushes.Gold:new SolidColorBrush(Hex("94AACB")),
-                ToolTip=fav?L("Убрать из избранного","Remove favorite"):L("В избранное","Add favorite")};
+                ToolTip=fav?"Remove favorite":"Add favorite"};
             star.Click+=(_,_)=>{
                 if(fav)_settings.Favorites.Remove(mod.Id);else _settings.Favorites.Add(mod.Id);
                 _settingsSaveTimer.Stop(); _settingsSaveTimer.Start(); BuildBuiltinMods();
@@ -135,12 +129,12 @@ public partial class MainWindow
             var info=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
             var label=Caption(title,15);label.TextWrapping=TextWrapping.Wrap;
             info.Children.Add(label);
-            info.Children.Add(new TextBlock{Text=(group==4?"Shift Lock":names[group])+(on?L("  ·  Включён","  ·  Active"):""),
+            info.Children.Add(new TextBlock{Text=(group==4?"Shift Lock":names[group])+(on?"  ·  Active":""),
                 Margin=new Thickness(0,5,0,0),Foreground=on?Brushes.Aquamarine:new SolidColorBrush(Hex("9EB3D0")),FontSize=12});
             line.Children.Add(info);box.Child=line;ModGrid.Children.Add(box);
         }
         int shown=ModGrid.Children.Count;
-        CountLabel.Text=L($"Показано  {shown} / {all.Count}",$"Showing  {shown} / {all.Count}");
+        CountLabel.Text=$"Showing  {shown} / {all.Count}";
         NoMods.Visibility=shown==0?Visibility.Visible:Visibility.Collapsed;
         UpdateDashboard();
     }
@@ -157,7 +151,7 @@ public partial class MainWindow
                     _settings.EnabledBuiltinMods.Remove(other);
                 }
                 if (BuiltinMods.Enable(mod.Id, _settings) == 0)
-                    System.Windows.MessageBox.Show("Не нашёл в Roblox файлы для этого мода. Мод не включён.", "BetterBlox");
+                    System.Windows.MessageBox.Show("Roblox files for this mod were not found. The mod is still off.", "BetterBlox");
                 else if (!_settings.EnabledBuiltinMods.Contains(mod.Id))
                     _settings.EnabledBuiltinMods.Add(mod.Id);
             }
@@ -170,7 +164,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show("Не получилось. Закрой Roblox и попробуй снова.\n" + ex.Message, "BetterBlox");
+            System.Windows.MessageBox.Show("Close Roblox and try again.\n" + ex.Message, "BetterBlox");
         }
         BuildBuiltinMods();
     }

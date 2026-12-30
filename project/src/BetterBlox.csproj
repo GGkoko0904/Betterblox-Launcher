@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>BetterBlox</AssemblyName>
     <RootNamespace>BetterBlox</RootNamespace>
-    <Version>2.4.0</Version>
+    <Version>2.6.0</Version>
     <Product>BetterBlox</Product>
     <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

@@ -50,8 +50,8 @@
       </LinearGradientBrush>
     </Border.Background>
 
-    <Grid>
-      
+    <AdornerDecorator>
+    <Grid x:Name="Scene">
       <Border x:Name="WallpaperLayer" Margin="1" IsHitTestVisible="False"/>
       <ctrl:ParticleSceneControl x:Name="ParticleScene"/>
 
@@ -97,12 +97,12 @@
 
             <!-- Center-Left Navigation Tabs -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-              <RadioButton x:Name="TabHome" Content="Главная" GroupName="MainNav"
+              <RadioButton x:Name="TabHome" Content="Home" GroupName="MainNav"
                            Style="{StaticResource NavTabStyle}" IsChecked="True" Checked="NavTab_Changed"/>
-              <RadioButton x:Name="TabMods" Content="Моды" Style="{StaticResource NavTabStyle}" GroupName="MainNav" Checked="NavTab_Changed"/>
-              <Button Content="Оформление" Style="{StaticResource LinkNav}" Margin="0,0,6,0" Click="QuickStyle"/>
-              <Button Content="Настройки" Style="{StaticResource LinkNav}" Click="OpenSettings_Click"/>
-              <RadioButton x:Name="TabFiles" Content="Файлы" GroupName="MainNav"
+              <RadioButton x:Name="TabMods" Content="Mods" Style="{StaticResource NavTabStyle}" GroupName="MainNav" Checked="NavTab_Changed"/>
+              <Button Content="Appearance" Style="{StaticResource LinkNav}" Margin="0,0,6,0" Click="QuickStyle"/>
+              <Button Content="Settings" Style="{StaticResource LinkNav}" Click="OpenSettings_Click"/>
+              <RadioButton x:Name="TabFiles" Content="Files" GroupName="MainNav"
                            Style="{StaticResource NavTabStyle}" Checked="NavTab_Changed"/>
             </StackPanel>
 
@@ -111,15 +111,17 @@
               <Border Cursor="Hand" MouseLeftButtonDown="ProfileHeader" CornerRadius="16" Background="#30162E52" BorderBrush="#405088D8" BorderThickness="1"
                       Padding="4,4,12,4" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <Border x:Name="UserAvatarBadge" Width="24" Height="24" CornerRadius="12" Margin="0,0,8,0">
+                  <Border x:Name="UserAvatarBadge" Width="28" Height="28" CornerRadius="14" Margin="0,0,8,0">
                     <Border.Background>
                       <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                         <GradientStop Color="{DynamicResource DeepColor}" Offset="0"/>
                         <GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
                       </LinearGradientBrush>
                     </Border.Background>
-                    <TextBlock x:Name="UserInitialText" Text="+" Foreground="White" FontWeight="Bold"
+                    <Grid><TextBlock x:Name="UserInitialText" Text="+" Foreground="White" FontWeight="Bold"
                                FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      <Image x:Name="HeaderPortrait" Height="28" Width="28" RenderOptions.BitmapScalingMode="HighQuality"><Image.Clip><EllipseGeometry Center="14,14" RadiusX="14" RadiusY="14"/></Image.Clip></Image>
+                    </Grid>
                   </Border>
                   <TextBlock x:Name="HeaderUserName" MaxWidth="120" TextTrimming="CharacterEllipsis" Text="Roblox" Foreground="#E6F1FF"
                              FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
@@ -139,20 +141,20 @@
             <Grid.RowDefinitions><RowDefinition Height="80"/><RowDefinition/></Grid.RowDefinitions>
             <StackPanel>
               <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Библиотека модов" FontSize="26" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Mod library" FontSize="26" FontWeight="Bold" Foreground="White"/>
                 <Border Background="{DynamicResource TintBrush}" CornerRadius="11" Margin="14,5,0,2" Padding="12,3"><TextBlock x:Name="CountLabel" Foreground="{DynamicResource Highlight}" FontSize="12" VerticalAlignment="Center"/></Border>
               </StackPanel>
-              <TextBlock Text="Закрой Roblox перед изменениями. При конфликте останется последний выбранный мод." Foreground="#AABBD4" FontSize="12" Margin="1,7,0,0"/>
+              <TextBlock Text="Close Roblox before editing. If mods conflict, the last selection wins." Foreground="#AABBD4" FontSize="12" Margin="1,7,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0">
-              <Button Style="{StaticResource PillButtonStyle}" Content="Папка модов" Click="OpenModsFolder_Click" Margin="0,0,9,0"/>
-              <Button Style="{StaticResource AccentPillButtonStyle}" Content="＋  Импорт ZIP" Click="InstallModZip_Click"/>
+              <Button Style="{StaticResource PillButtonStyle}" Content="Mods folder" Click="OpenModsFolder_Click" Margin="0,0,9,0"/>
+              <Button Style="{StaticResource AccentPillButtonStyle}" Content="＋  Import ZIP" Click="InstallModZip_Click"/>
             </StackPanel>
             <Grid Grid.Row="1">
               <Grid.ColumnDefinitions><ColumnDefinition Width="226"/><ColumnDefinition/></Grid.ColumnDefinitions>
               <Border Background="{DynamicResource PanelBrush}" CornerRadius="18" BorderThickness="1" BorderBrush="{DynamicResource EdgeBrush}" Padding="12,14">
                 <DockPanel>
-                  <Button DockPanel.Dock="Bottom" Content="Курсор и шрифт" Style="{StaticResource PillButtonStyle}" Click="MoreMods"/>
+                  <Button DockPanel.Dock="Bottom" Content="Cursor and font" Style="{StaticResource PillButtonStyle}" Click="MoreMods"/>
                   <StackPanel x:Name="ModFilters"/>
                 </DockPanel>
               </Border>
@@ -163,13 +165,13 @@
                   <Grid Margin="0,0,12,0">
                     <TextBox x:Name="Query" Padding="40,10,37,8" Style="{StaticResource ModernTextBoxStyle}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}" TextChanged="FilterChanged" FontSize="14"/>
                     <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Highlight}" Text="&#xE721;" Margin="14,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                    <TextBlock x:Name="ModHint" Text="Найти мод…" Margin="42,0" Foreground="#A4B5CB" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="ModHint" Text="Search mods…" Margin="42,0" Foreground="#A4B5CB" VerticalAlignment="Center" IsHitTestVisible="False"/>
                     <Button x:Name="ClearQuery" Content="✕" HorizontalAlignment="Right" Style="{StaticResource WinCtrlButtonStyle}" Click="ClearSearch"/>
                   </Grid>
                   <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" CornerRadius="10" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1">
                     <DockPanel Margin="12,0,3,0">
-                      <TextBlock Text="Звук смерти" Foreground="#D0DBEF" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                      <ComboBox x:Name="DeathChoice" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="DeathChanged"><ComboBoxItem Content="Roblox"/><ComboBoxItem Content="8-bit"/><ComboBoxItem Content="Выбрать файл…"/></ComboBox>
+                      <TextBlock Text="Death sound" Foreground="#D0DBEF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                      <ComboBox x:Name="DeathChoice" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="DeathChanged"><ComboBoxItem Content="Roblox"/><ComboBoxItem Content="8-bit"/><ComboBoxItem Content="Choose file…"/></ComboBox>
                     </DockPanel>
                   </Border>
                 </Grid>
@@ -177,8 +179,8 @@
                   <UniformGrid x:Name="ModGrid" Columns="2" Margin="0,0,4,0"/>
                 </ScrollViewer>
                 <StackPanel Grid.Row="1" x:Name="NoMods" HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <TextBlock Text="Ничего не найдено" FontSize="20" FontWeight="SemiBold" Foreground="White"/>
-                  <Button Content="Показать все моды" Style="{StaticResource PillButtonStyle}" Click="ShowAllMods" Margin="0,16,0,0"/>
+                  <TextBlock Text="No matches" FontSize="20" FontWeight="SemiBold" Foreground="White"/>
+                  <Button Content="Show all mods" Style="{StaticResource PillButtonStyle}" Click="ShowAllMods" Margin="0,16,0,0"/>
                 </StackPanel>
               </Grid>
             </Grid>
@@ -198,43 +200,10 @@
               <Grid Width="490" HorizontalAlignment="Right" Margin="0,4,12,4">
                 <Ellipse Width="390" Height="390" Stroke="#24FFFFFF" StrokeThickness="1"/>
                 <Ellipse Width="338" Height="338" Stroke="#30FFFFFF" StrokeDashArray="1 6" StrokeThickness="2"/>
-                <Ellipse Width="325" Height="47" VerticalAlignment="Bottom" Margin="0,0,0,36" Stroke="{DynamicResource Highlight}" Opacity="0.75">
-                  <Ellipse.Fill><RadialGradientBrush><GradientStop Color="{DynamicResource AccentColor}"/><GradientStop Color="#150B1030" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
-                </Ellipse>
-                <Ellipse Width="270" Height="30" VerticalAlignment="Bottom" Margin="0,0,0,45" Fill="#98050A1E" Stroke="#65FFFFFF"/>
-                <Image x:Name="AvatarArt" IsHitTestVisible="False" VerticalAlignment="Bottom" Margin="8,0,8,65" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
-                  <Image.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="10" Opacity=".45"/></Image.Effect>
-                </Image>
-                <Grid x:Name="ModelStage" Visibility="Collapsed" Margin="10,0,10,36" Background="Transparent" Cursor="SizeWE" Focusable="True" MouseLeftButtonDown="StartTurn" MouseMove="Turn" MouseLeftButtonUp="EndTurn" MouseWheel="Zoom" KeyDown="TurnKey">
-                  <Viewport3D x:Name="AvatarViewport" IsHitTestVisible="False">
-                    <Viewport3D.Camera><OrthographicCamera x:Name="Lens" Position="0,0,5" LookDirection="0,0,-1" UpDirection="0,1,0" Width="1.42"/></Viewport3D.Camera>
-                    <ModelVisual3D><ModelVisual3D.Content>
-                      <Model3DGroup>
-                        <AmbientLight Color="#A8A9B2"/>
-                        <DirectionalLight Color="#88857E" Direction="0.4,-0.65,-1"/>
-                        <DirectionalLight Color="#668ACE" Direction="-0.5,-0.4,1"/>
-                      </Model3DGroup>
-                    </ModelVisual3D.Content></ModelVisual3D>
-                    <ModelVisual3D x:Name="Figure">
-                      <ModelVisual3D.Transform>
-                        <Transform3DGroup>
-                          <RotateTransform3D><RotateTransform3D.Rotation><AxisAngleRotation3D x:Name="Yaw" Axis="0,1,0"/></RotateTransform3D.Rotation></RotateTransform3D>
-                          <RotateTransform3D><RotateTransform3D.Rotation><AxisAngleRotation3D x:Name="Pitch" Axis="1,0,0"/></RotateTransform3D.Rotation></RotateTransform3D>
-                        </Transform3DGroup>
-                      </ModelVisual3D.Transform>
-                    </ModelVisual3D>
-                  </Viewport3D>
-                </Grid>
-                <Border x:Name="ModelTools" Background="#EA0C152B" CornerRadius="16" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4" Visibility="Collapsed"><StackPanel Orientation="Horizontal">
-                  <Button x:Name="SwitchView" Click="SwitchModel" Content="2D" Style="{StaticResource LinkNav}" FontSize="12"/>
-                  <Button x:Name="TurnLeft" Click="StepTurn" Content="⟵" Style="{StaticResource LinkNav}"/>
-                  <Button x:Name="CenterView" Click="ResetTurn" Style="{StaticResource LinkNav}" FontSize="12"/>
-                  <Button x:Name="TurnRight" Click="StepTurn" Content="⟶" Style="{StaticResource LinkNav}"/>
-                  <Button x:Name="ExactView" Click="CloudModel" Style="{StaticResource LinkNav}" FontSize="12" Foreground="{DynamicResource Highlight}"/>
-                </StackPanel></Border>
-                <Viewbox x:Name="AvatarPlaceholder" Height="285" VerticalAlignment="Bottom" Margin="0,0,0,46">
+                <Image x:Name="AvatarArt" IsHitTestVisible="False" Margin="10,0,10,26" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Button x:Name="AvatarProfileLink" Content="View Roblox profile  ↗" Style="{StaticResource LinkNav}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource Highlight}" Visibility="Collapsed" Click="ViewAvatarProfile"/>
+                <Viewbox x:Name="AvatarPlaceholder" Height="285" VerticalAlignment="Center" Margin="0,0,0,22">
                   <Canvas Width="232" Height="300">
-                    <Canvas.Effect><DropShadowEffect BlurRadius="25" Color="#071432" ShadowDepth="9" Opacity=".54"/></Canvas.Effect>
                     <Canvas.Resources>
                       <LinearGradientBrush x:Key="Shell" StartPoint="0,0" EndPoint=".85,1">
                         <GradientStop Color="#FFFFFF"/><GradientStop Color="#BBCFFF" Offset=".54"/><GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
@@ -257,27 +226,36 @@
                 <StackPanel Orientation="Horizontal">
                   <Ellipse x:Name="HeroStatusDot" Width="8" Height="8" Fill="#58E3B2" Margin="0,2,10,0"/>
                   <TextBlock x:Name="HeroStatusBadge" Foreground="#D8E6FA" FontSize="13" VerticalAlignment="Center"/>
-                  <Button Style="{StaticResource WinCtrlButtonStyle}" Margin="6,0,0,0" Click="RefreshRoblox_Click" ToolTip="Roblox" Width="26" Height="26">
+                  <Button Style="{StaticResource WinCtrlButtonStyle}" Margin="6,0,0,0" Click="RefreshRoblox_Click" ToolTip="Refresh Roblox and your avatar" Width="26" Height="26">
                     <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
                   </Button>
                 </StackPanel>
                 <TextBlock x:Name="WelcomeName" Text="Betterblox" FontSize="52" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="White" Margin="-2,6,0,0"/>
-                <TextBlock x:Name="ProfileInfo" Cursor="Hand" MouseLeftButtonDown="ProfileHeader" Foreground="{DynamicResource Highlight}" FontSize="16" TextWrapping="Wrap" Margin="0,2,0,24"/>
+                <TextBlock x:Name="ProfileInfo" Cursor="Hand" MouseLeftButtonDown="ProfileHeader" Foreground="{DynamicResource Highlight}" FontSize="16" TextWrapping="Wrap" Margin="0,2,0,13"/>
+                <Button x:Name="OutfitButton" Style="{StaticResource DashTile}" Click="OpenOutfit" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,0,0,19" ToolTip="See what this avatar is wearing">
+                  <StackPanel Orientation="Horizontal" Margin="10,7,12,7">
+                    <Border Background="{DynamicResource TintBrush}" Padding="8,3" CornerRadius="7">
+                      <TextBlock x:Name="OutfitType" Foreground="{DynamicResource Highlight}" FontSize="12" FontWeight="SemiBold"/>
+                    </Border>
+                    <TextBlock x:Name="OutfitTitle" Foreground="#DAE6FA" FontSize="13" VerticalAlignment="Center" Margin="11,0,14,0"/>
+                    <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" Foreground="#AAC1DE" FontSize="11" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
                 <StackPanel Orientation="Horizontal">
                   <Button x:Name="HeroPlayButton" Style="{StaticResource PlayButtonStyle}" Click="Play_Click" Width="227" Height="58" Padding="16,0">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="17" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                      <TextBlock x:Name="PlayText" Text="Играть" MaxWidth="154" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="PlayText" Text="Play" MaxWidth="154" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Button>
                   <Button Style="{StaticResource PillButtonStyle}" Margin="14,0,0,0" Height="58" Padding="21,0" Click="OpenSettings_Click">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                      <TextBlock Text="Настройки" FontSize="14"/>
+                      <TextBlock Text="Settings" FontSize="14"/>
                     </StackPanel>
                   </Button>
                 </StackPanel>
-                <TextBlock x:Name="HeroSubtitle" Foreground="#AEC2DC" FontSize="13" Margin="0,17,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="HeroSubtitle" Foreground="#93A7C9" FontSize="13" Margin="0,17,0,0" TextWrapping="Wrap"/>
                 <TextBlock x:Name="HomeToast" Foreground="{DynamicResource Highlight}" FontSize="12.5" TextWrapping="Wrap" MaxHeight="46"/>
                 <StackPanel x:Name="InstallProgressPanel" Visibility="Collapsed" Margin="0,10,0,0">
                   <TextBlock x:Name="InstallProgressText" Foreground="White" FontSize="12"/>
@@ -297,7 +275,7 @@
                     <TextBlock Text="&#xE7F4;" Foreground="{DynamicResource Highlight}" FontFamily="Segoe MDL2 Assets" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" Margin="15,0,2,0" VerticalAlignment="Center">
-                    <TextBlock Text="Графика" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
+                    <TextBlock Text="Graphics" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
                     <TextBlock x:Name="FrameValue" Foreground="#AABBD4" FontSize="13" Margin="0,4,0,0"/>
                   </StackPanel>
                   <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" Foreground="#99C4D8EC" FontSize="14" VerticalAlignment="Center"/>
@@ -310,7 +288,7 @@
                     <TextBlock Text="&#xE74C;" Foreground="{DynamicResource Highlight}" FontFamily="Segoe MDL2 Assets" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" Margin="15,0,2,0" VerticalAlignment="Center">
-                    <TextBlock Text="Моды" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
+                    <TextBlock Text="Mods" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
                     <TextBlock x:Name="ModValue" Foreground="#AABBD4" FontSize="13" Margin="0,4,0,0"/>
                   </StackPanel>
                   <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" Foreground="#99C4D8EC" FontSize="14" VerticalAlignment="Center"/>
@@ -337,15 +315,15 @@
           <Grid x:Name="FilesPage" Visibility="Collapsed">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel MaxWidth="820" HorizontalAlignment="Center" Margin="0,12,0,18" Width="800">
-                <TextBlock Text="Файлы" Foreground="White" FontSize="34" FontWeight="Bold" Margin="6,0,0,18"/>
+                <TextBlock Text="Files" Foreground="White" FontSize="34" FontWeight="Bold" Margin="6,0,0,18"/>
 
                 <Border CornerRadius="{DynamicResource Round}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeBrush}"
                         BorderThickness="1" Padding="28,24">
                   <StackPanel>
-                    <TextBlock Text="Проверенные файлы" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
+                    <TextBlock Text="Verified files" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
                     <TextBlock x:Name="FilesVersionText" Text="Roblox Official" Foreground="{DynamicResource Highlight}" FontSize="13.5" Margin="0,6,0,4"/>
-                    <TextBlock x:Name="FilesPathText" Text="Поиск установки..." Foreground="#9BB6D8" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="FilesStatsText" Text="0 файлов • 0 МБ" Foreground="#CFE3FF" FontSize="13" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="FilesPathText" Text="Checking installation…" Foreground="#9BB6D8" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="FilesStatsText" Text="0 files • 0 MB" Foreground="#CFE3FF" FontSize="13" Margin="0,6,0,0"/>
 
                     <Border Height="1" Background="{StaticResource BrushDivider}" Margin="0,20"/>
 
@@ -355,11 +333,11 @@
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
                       <StackPanel Margin="0,0,20,0">
-                        <TextBlock Text="Официальный клиент Roblox" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
-                        <TextBlock Text="BetterBlox запускает только официальный RobloxPlayerBeta.exe и записывает настройки сразу в GlobalBasicSettings_13.xml и ClientAppSettings.json."
+                        <TextBlock Text="Official Roblox client" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="BetterBlox launches RobloxPlayerBeta.exe and saves settings in GlobalBasicSettings_13.xml and ClientAppSettings.json."
                                    Foreground="#93B0D4" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,0"/>
                       </StackPanel>
-                      <Button Grid.Column="1" Content="Обновить список" Style="{StaticResource PillButtonStyle}"
+                      <Button Grid.Column="1" Content="Refresh" Style="{StaticResource PillButtonStyle}"
                               VerticalAlignment="Center" Click="RefreshRoblox_Click"/>
                     </Grid>
 
@@ -371,11 +349,11 @@
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
                       <StackPanel Margin="0,0,20,0">
-                        <TextBlock Text="Место на диске" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="DiskSpaceText" Text="Покажем, сколько места занимает Roblox, кэш и сколько свободно на диске."
+                        <TextBlock Text="Disk space" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DiskSpaceText" Text="Check Roblox storage, cache size and free disk space."
                                    Foreground="#93B0D4" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,0"/>
                       </StackPanel>
-                      <Button Grid.Column="1" Content="Проверить место" Style="{StaticResource PillButtonStyle}"
+                      <Button Grid.Column="1" Content="Check storage" Style="{StaticResource PillButtonStyle}"
                               VerticalAlignment="Center" Click="CheckDiskSpace_Click"/>
                     </Grid>
 
@@ -387,11 +365,11 @@
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
                       <StackPanel Margin="0,0,20,0">
-                        <TextBlock Text="Конфигурация Roblox" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="ClientSettingsInfoText" Text="ClientAppSettings.json и GlobalBasicSettings_13.xml."
+                        <TextBlock Text="Roblox configuration" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="ClientSettingsInfoText" Text="ClientAppSettings.json and GlobalBasicSettings_13.xml."
                                    Foreground="#93B0D4" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,0"/>
                       </StackPanel>
-                      <Button Grid.Column="1" Content="Открыть папку" Style="{StaticResource PillButtonStyle}"
+                      <Button Grid.Column="1" Content="Open folder" Style="{StaticResource PillButtonStyle}"
                               VerticalAlignment="Center" Click="OpenClientSettingsFolder_Click"/>
                     </Grid>
 
@@ -403,11 +381,11 @@
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
                       <StackPanel Margin="0,0,20,0">
-                        <TextBlock Text="Очистка кэша и логов Roblox" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="CacheCleanText" Text="Удаляет временные файлы из logs, Downloads и http без затрагивания настроек."
+                        <TextBlock Text="Clear Roblox cache and logs" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="CacheCleanText" Text="Remove temporary files from logs, Downloads and http. Your settings stay intact."
                                    Foreground="#93B0D4" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,0"/>
                       </StackPanel>
-                      <Button Grid.Column="1" Content="Очистить кэш" Style="{StaticResource PillButtonStyle}"
+                      <Button Grid.Column="1" Content="Clear cache" Style="{StaticResource PillButtonStyle}"
                               VerticalAlignment="Center" Click="CleanCache_Click"/>
                     </Grid>
 
@@ -419,13 +397,13 @@
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
                       <StackPanel Margin="0,0,20,0">
-                        <TextBlock Text="Импорт и экспорт настроек" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
-                        <TextBlock Text="Сохраняйте все параметры BetterBlox / Froststrap в JSON-файл."
+                        <TextBlock Text="Import and export settings" Foreground="White" FontSize="15.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="Save your BetterBlox preferences as a JSON file."
                                    Foreground="#93B0D4" FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,0"/>
                       </StackPanel>
                       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="Импорт" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="ImportConfig_Click"/>
-                        <Button Content="Экспорт" Style="{StaticResource AccentPillButtonStyle}" Click="ExportConfig_Click"/>
+                        <Button Content="Import" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="ImportConfig_Click"/>
+                        <Button Content="Export" Style="{StaticResource AccentPillButtonStyle}" Click="ExportConfig_Click"/>
                       </StackPanel>
                     </Grid>
                   </StackPanel>
@@ -453,14 +431,14 @@
                 <Button Style="{StaticResource PillButtonStyle}" Padding="14,6" Margin="0,0,12,0" Click="BackToHome_Click">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Назад" VerticalAlignment="Center"/>
+                    <TextBlock Text="Back" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Button>
-                <TextBlock Text="Настройки Roblox" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Roblox settings" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,12,0" VerticalAlignment="Center"/>
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock x:Name="SettingsSavedHint" Text="" Foreground="#79D0FF" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <Button Content="Применить к Roblox" Style="{StaticResource AccentPillButtonStyle}" Click="SaveAndApply_Click"/>
+                <Button Content="Apply to Roblox" Style="{StaticResource AccentPillButtonStyle}" Click="SaveAndApply_Click"/>
               </StackPanel>
             </Grid>
 
@@ -476,19 +454,19 @@
 
                 <!-- Left Sub-Navigation (Froststrap 1-to-1 tabs) -->
                 <StackPanel Grid.Column="0" Margin="0,4,10,4">
-                  <RadioButton x:Name="SubTabEngine" Content="Движок и Графика" GroupName="SettingsSub"
+                  <RadioButton x:Name="SubTabEngine" Content="Engine and graphics" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" IsChecked="True" Checked="SettingsSubTab_Changed"/>
                   <RadioButton x:Name="SubTabFastFlags" Content="FastFlags" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
-                  <RadioButton x:Name="SubTabIntegrations" Content="Интеграции" GroupName="SettingsSub"
+                  <RadioButton x:Name="SubTabIntegrations" Content="Integrations" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
-                  <RadioButton x:Name="SubTabModding" Content="Курсор и шрифт" GroupName="SettingsSub"
+                  <RadioButton x:Name="SubTabModding" Content="Cursor and font" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
-                  <RadioButton x:Name="SubTabAppearance" Content="Оформление" GroupName="SettingsSub"
+                  <RadioButton x:Name="SubTabAppearance" Content="Appearance" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
-                  <RadioButton x:Name="SubTabDeployment" Content="Запуск и Клиент" GroupName="SettingsSub"
+                  <RadioButton x:Name="SubTabDeployment" Content="Launch and client" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
-                  <RadioButton x:Name="SubTabBehaviour" Content="Трей и Поведение" GroupName="SettingsSub"
+                  <RadioButton x:Name="SubTabBehaviour" Content="Tray and behavior" GroupName="SettingsSub"
                                Style="{StaticResource SideTabStyle}" Checked="SettingsSubTab_Changed"/>
                 </StackPanel>
 
@@ -500,30 +478,30 @@
                   <Grid>
                     <!-- 1. ДВИЖОК И ГРАФИКА -->
                     <StackPanel x:Name="PanelEngine" Visibility="Visible">
-                      <TextBlock Text="Движок и Графика" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                      <TextBlock Text="Записывается напрямую в GlobalBasicSettings_13.xml и ClientAppSettings.json всех версий Roblox." Foreground="{DynamicResource Highlight}" FontSize="12.5" Margin="0,0,0,14"/>
+                      <TextBlock Text="Engine and graphics" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                      <TextBlock Text="Settings are written to GlobalBasicSettings_13.xml and ClientAppSettings.json for installed versions of Roblox." Foreground="{DynamicResource Highlight}" FontSize="12.5" Margin="0,0,0,14"/>
 
                       <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                        <TextBlock Text="Пресет:" Foreground="#A8C8EE" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <Button Content="По умолчанию" Style="{StaticResource PillButtonStyle}" Padding="12,5" Margin="0,0,6,0" Click="PresetDefault_Click"/>
-                        <Button Content="Максимум FPS" Style="{StaticResource PillButtonStyle}" Padding="12,5" Margin="0,0,6,0" Click="PresetMaxFps_Click"/>
-                        <Button Content="Экономия ресурсов" Style="{StaticResource PillButtonStyle}" Padding="12,5" Margin="0,0,6,0" Click="PresetEco_Click"/>
-                        <Button Content="Баланс" Style="{StaticResource PillButtonStyle}" Padding="12,5" Margin="0,0,6,0" Click="PresetBalance_Click"/>
-                        <Button Content="Ультра графика" Style="{StaticResource PillButtonStyle}" Padding="12,5" Click="PresetUltra_Click"/>
+                        <TextBlock Text="Preset" Foreground="#A8C8EE" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Button Content="Default" Style="{StaticResource PillButtonStyle}" Padding="12,5" Margin="0,0,6,0" Click="PresetDefault_Click"/>
+                        <Button Content="Maximum FPS" Style="{StaticResource PillButtonStyle}" Padding="12,5" Margin="0,0,6,0" Click="PresetMaxFps_Click"/>
+                        <Button Content="Power saving" Style="{StaticResource PillButtonStyle}" Padding="12,5" Margin="0,0,6,0" Click="PresetEco_Click"/>
+                        <Button Content="Balanced" Style="{StaticResource PillButtonStyle}" Padding="12,5" Margin="0,0,6,0" Click="PresetBalance_Click"/>
+                        <Button Content="Ultra" Style="{StaticResource PillButtonStyle}" Padding="12,5" Click="PresetUltra_Click"/>
                       </StackPanel>
 
                       <!-- FPS Limit -->
                       <Border CornerRadius="{DynamicResource Round}" Background="#22152E52" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                         <StackPanel>
                           <Grid Margin="0,0,0,8">
-                            <TextBlock Text="Ограничение FPS (FramerateCap + TargetFps)" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="Frame rate limit" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
                             <TextBlock x:Name="LblFpsValue" Text="144 FPS" Foreground="#6BC8FF" FontSize="14" FontWeight="Bold" HorizontalAlignment="Right"/>
                           </Grid>
                           <Slider x:Name="SliderFps" Minimum="24" Maximum="1000" Value="144" TickFrequency="1"
                                   IsSnapToTickEnabled="True" Style="{StaticResource ModernSliderStyle}" ValueChanged="FpsSlider_Changed"/>
                           <Grid Margin="0,10,0,0">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBlock Text="Без ограничения FPS (9999)" Foreground="#DCEBFF" FontSize="12.5" VerticalAlignment="Center"/>
+                            <TextBlock Text="Unlimited FPS (9999)" Foreground="#DCEBFF" FontSize="12.5" VerticalAlignment="Center"/>
                             <CheckBox x:Name="ChkUnlimitedFps" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="UnlimitedFps_Changed"/>
                           </Grid>
                         </StackPanel>
@@ -533,19 +511,19 @@
                       <Border CornerRadius="{DynamicResource Round}" Background="#22152E52" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                         <StackPanel>
                           <Grid Margin="0,0,0,8">
-                            <TextBlock Text="Уровень графики в Roblox (1–10)" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="LblQualityValue" Text="Авто" Foreground="#6BC8FF" FontSize="14" FontWeight="Bold" HorizontalAlignment="Right"/>
+                            <TextBlock Text="Roblox graphics quality (1–10)" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="LblQualityValue" Text="Auto" Foreground="#6BC8FF" FontSize="14" FontWeight="Bold" HorizontalAlignment="Right"/>
                           </Grid>
                           <Slider x:Name="SliderQuality" Minimum="0" Maximum="10" Value="0" TickFrequency="1"
                                   IsSnapToTickEnabled="True" Style="{StaticResource ModernSliderStyle}" ValueChanged="QualitySlider_Changed"/>
-                          <TextBlock Text="0 = Авто (не переопределять), 1 = минимум FPS, 10 = максимальное качество в настройках самого Roblox." Foreground="#88A8CE" FontSize="11.5" Margin="0,6,0,0"/>
+                          <TextBlock Text="Choose Auto to keep the game setting, 1 for minimum detail or 10 for maximum quality." Foreground="#88A8CE" FontSize="11.5" Margin="0,6,0,0"/>
                         </StackPanel>
                       </Border>
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
-                          <TextBlock Text="Показывать счётчик FPS в игре" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
+                          <TextBlock Text="Show FPS in game" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
                           <TextBlock Text="FFlagDebugDisplayFPS" Foreground="#88A8CE" FontSize="12"/>
                         </StackPanel>
                         <CheckBox x:Name="ChkShowFps" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
@@ -554,11 +532,11 @@
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
-                          <TextBlock Text="Режим рендеринга (Graphics API)" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
-                          <TextBlock Text="Direct3D 11, Direct3D 10, Vulkan или OpenGL." Foreground="#88A8CE" FontSize="12"/>
+                          <TextBlock Text="Graphics API" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
+                          <TextBlock Text="Direct3D 11, Direct3D 10, Vulkan or OpenGL." Foreground="#88A8CE" FontSize="12"/>
                         </StackPanel>
                         <ComboBox x:Name="CmbRenderMode" Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="SettingCombo_Changed">
-                          <ComboBoxItem Content="По умолчанию"/>
+                          <ComboBoxItem Content="Default"/>
                           <ComboBoxItem Content="Direct3D 11"/>
                           <ComboBoxItem Content="Direct3D 10"/>
                           <ComboBoxItem Content="Vulkan"/>
@@ -569,12 +547,12 @@
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
-                          <TextBlock Text="Сглаживание (MSAA)" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
+                          <TextBlock Text="Anti-aliasing (MSAA)" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
                           <TextBlock Text="FIntDebugForceMSAASamples" Foreground="#88A8CE" FontSize="12"/>
                         </StackPanel>
                         <ComboBox x:Name="CmbMsaa" Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="SettingCombo_Changed">
-                          <ComboBoxItem Content="По умолчанию"/>
-                          <ComboBoxItem Content="Выкл (0)"/>
+                          <ComboBoxItem Content="Default"/>
+                          <ComboBoxItem Content="Off (0)"/>
                           <ComboBoxItem Content="1x"/>
                           <ComboBoxItem Content="2x"/>
                           <ComboBoxItem Content="4x"/>
@@ -584,11 +562,11 @@
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
-                          <TextBlock Text="Технология освещения" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
-                          <TextBlock Text="Voxel, ShadowMap или Future." Foreground="#88A8CE" FontSize="12"/>
+                          <TextBlock Text="Lighting technology" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
+                          <TextBlock Text="Voxel, ShadowMap or Future." Foreground="#88A8CE" FontSize="12"/>
                         </StackPanel>
                         <ComboBox x:Name="CmbLighting" Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="SettingCombo_Changed">
-                          <ComboBoxItem Content="По умолчанию"/>
+                          <ComboBoxItem Content="Default"/>
                           <ComboBoxItem Content="Voxel"/>
                           <ComboBoxItem Content="ShadowMap"/>
                           <ComboBoxItem Content="Future"/>
@@ -601,51 +579,51 @@
 
                       <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Отключить тени (FIntRenderShadowIntensity = 0)" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Disable shadows" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDisableShadows" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
                       <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Отключить постобработку / размытие (FFlagDisablePostFx)" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Disable post-processing and blur" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDisablePostFx" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
                       <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Отключить траву (увеличивает FPS)" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Disable grass" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDisableGrass" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
                       <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Классическое меню Esc" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Classic Esc menu" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkOldEscMenu" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
                       <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Отключить телеметрию Roblox" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Disable Roblox telemetry" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDisableTelemetry" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
                       <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Отключить Crash Reporter" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Disable crash reporting" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDisableCrash" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
                       <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Оптимизация сети (MTU 1392)" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Optimize network MTU (1392)" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkNetworkMtu" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                     </StackPanel>
 
                     <!-- 2. FASTFLAGS EDITOR -->
                     <StackPanel x:Name="PanelFastFlags" Visibility="Collapsed">
-                      <TextBlock Text="FastFlags (Редактор)" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                      <TextBlock Text="Пользовательские флаги записываются в ClientAppSettings.json всех версий Roblox." Foreground="#93B0D4" FontSize="12.5" Margin="0,0,0,14"/>
+                      <TextBlock Text="FastFlag editor" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                      <TextBlock Text="Save custom flags to ClientAppSettings.json for installed versions of Roblox." Foreground="#93B0D4" FontSize="12.5" Margin="0,0,0,14"/>
 
                       <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
@@ -661,7 +639,7 @@
                           <ComboBoxItem Content="Int"/>
                           <ComboBoxItem Content="String"/>
                         </ComboBox>
-                        <Button Grid.Column="3" Content="+ Добавить" Style="{StaticResource AccentPillButtonStyle}" Click="AddFlag_Click"/>
+                        <Button Grid.Column="3" Content="＋ Add" Style="{StaticResource AccentPillButtonStyle}" Click="AddFlag_Click"/>
                       </Grid>
 
                       <Border CornerRadius="{DynamicResource Round}" Background="#22122644" BorderBrush="#3E5088D8" BorderThickness="1" Padding="8" MinHeight="140" MaxHeight="190">
@@ -686,43 +664,37 @@
                       </Border>
 
                       <StackPanel Orientation="Horizontal" Margin="0,10,0,16">
-                        <Button Content="Удалить выбранный" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="RemoveFlag_Click"/>
-                        <Button Content="Очистить" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="ClearFlags_Click"/>
-                        <Button Content="Обновить JSON" Style="{StaticResource PillButtonStyle}" Click="RefreshJsonPreview_Click"/>
+                        <Button Content="Remove selected" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="RemoveFlag_Click"/>
+                        <Button Content="Clear" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="ClearFlags_Click"/>
+                        <Button Content="Refresh JSON" Style="{StaticResource PillButtonStyle}" Click="RefreshJsonPreview_Click"/>
                       </StackPanel>
 
-                      <TextBlock Text="Итоговый ClientAppSettings.json" Foreground="White" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                      <TextBlock Text="ClientAppSettings.json preview" Foreground="White" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
                       <TextBox x:Name="TxtRawJson" Style="{StaticResource ModernTextBoxStyle}" FontFamily="Consolas" FontSize="11.5"
                                AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="145" TextWrapping="Wrap"/>
-                      <Button Content="Импортировать JSON в список" Style="{StaticResource PillButtonStyle}"
+                      <Button Content="Import JSON into list" Style="{StaticResource PillButtonStyle}"
                               HorizontalAlignment="Left" Margin="0,10,0,0" Click="ImportRawJson_Click"/>
                       <Border CornerRadius="{DynamicResource Round}" Background="#22152E52" BorderBrush="#405088D8" BorderThickness="1" Padding="14" Margin="0,18,0,0">
                         <StackPanel>
-                          <TextBlock Text="Быстрый гайд: как пользоваться FastFlags" Foreground="White" FontSize="15" FontWeight="Bold" Margin="0,0,0,8"/>
-                          <TextBlock Text="1. В поле имени укажите точное название флага (например, название из проверенного списка FastFlags).
-2. Введите значение: Bool — true/false, Int — целое число, String — текст.
-3. Нажмите «+ Добавить». Повторное добавление того же имени заменит его значение.
-4. Проверьте итоговый JSON. Можно вставить свой JSON в поле и нажать «Импортировать JSON в список».
-5. Сохраните и примените настройки, затем перезапустите Roblox. Флаги могут устаревать или игнорироваться новой версией клиента.
-
-Важно: используйте только известные флаги из надёжных источников. Неправильные значения могут вызвать графические ошибки, нестабильность или не дать никакого эффекта." Foreground="#B8CDE8" FontSize="12" TextWrapping="Wrap" LineHeight="19"/>
+                          <TextBlock Text="How to use FastFlags" Foreground="White" FontSize="15" FontWeight="Bold" Margin="0,0,0,8"/>
+                          <TextBlock Text="1. Enter the exact flag name and choose its type.&#10;2. Use true or false for Bool, a whole number for Int or text for String.&#10;3. Select Add to create or update a flag.&#10;4. Review the JSON, then apply your changes and restart Roblox.&#10;Roblox may ignore unsupported flags. Invalid values can cause rendering issues or crashes." Foreground="#B8CDE8" FontSize="12" TextWrapping="Wrap" LineHeight="19"/>
                         </StackPanel>
                       </Border>
                     </StackPanel>
 
                     <!-- 3. ИНТЕГРАЦИИ -->
                     <StackPanel x:Name="PanelIntegrations" Visibility="Collapsed">
-                      <TextBlock Text="Интеграции" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                      <TextBlock Text="Параметры Froststrap: активность, сервер, Discord RPC и мульти-инстанс." Foreground="#93B0D4" FontSize="12.5" Margin="0,0,0,18"/>
+                      <TextBlock Text="Integrations" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                      <TextBlock Text="Manage activity, server information, Discord presence and multiple instances." Foreground="#93B0D4" FontSize="12.5" Margin="0,0,0,18"/>
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Отслеживание активности (Activity Tracking)" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Track activity" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkActivityTracking" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Показывать регион и IP сервера" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Show server region and IP" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkServerLocation" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Border Height="1" Background="{StaticResource BrushDivider}" Margin="0,4,0,14"/>
@@ -733,50 +705,50 @@
                       </Grid>
                       <Grid Margin="18,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Показывать название игры" Foreground="#DCEBFF" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Show experience name" Foreground="#DCEBFF" FontSize="13" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDiscordGameName" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="18,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Разрешить присоединение через Discord" Foreground="#DCEBFF" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Allow joining via Discord" Foreground="#DCEBFF" FontSize="13" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDiscordJoin" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="18,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Показывать аккаунт Roblox" Foreground="#DCEBFF" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Show Roblox account" Foreground="#DCEBFF" FontSize="13" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDiscordAccount" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="18,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Скрывать активность при простое" Foreground="#DCEBFF" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Hide activity while idle" Foreground="#DCEBFF" FontSize="13" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDiscordIdle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <StackPanel Margin="18,0,0,14">
-                        <TextBlock Text="Пользовательский статус Discord" Foreground="#DCEBFF" FontSize="12.5" Margin="0,0,0,6"/>
+                        <TextBlock Text="Custom Discord status" Foreground="#DCEBFF" FontSize="12.5" Margin="0,0,0,6"/>
                         <TextBox x:Name="TxtDiscordStatus" Style="{StaticResource ModernTextBoxStyle}" TextChanged="SettingText_Changed"/>
                       </StackPanel>
                       <Border Height="1" Background="{StaticResource BrushDivider}" Margin="0,4,0,14"/>
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="История игр и время в игре" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Game history and playtime" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkGameHistory" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Разрешить несколько окон (Multi-Instance)" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Allow multiple windows" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkMultiInstance" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Уведомления при запуске" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Launch notifications" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkLaunchNotifications" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                     </StackPanel>
 
                     <!-- 4. МОДЫ -->
                     <StackPanel x:Name="PanelModding" Visibility="Collapsed">
-                      <TextBlock Text="Курсор и шрифт" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                      <TextBlock Text="Настройка курсора и дополнительных визуальных параметров Roblox." Foreground="{DynamicResource Highlight}" FontSize="12.5" Margin="0,0,0,16"/>
+                      <TextBlock Text="Cursor and font" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                      <TextBlock Text="Customize the Roblox cursor, font and sounds." Foreground="{DynamicResource Highlight}" FontSize="12.5" Margin="0,0,0,16"/>
 
                       <!-- Live Cursor Preview Card -->
                       <Border CornerRadius="{DynamicResource Round}" Background="#22152E52" BorderBrush="#405088D8" BorderThickness="1" Padding="14,12" Margin="0,0,0,16">
@@ -790,78 +762,113 @@
                             <Image x:Name="CursorPreviewImage" RenderOptions.BitmapScalingMode="HighQuality" Width="40" Height="40"/>
                           </Border>
                           <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Предпросмотр курсора в Roblox" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="LblCursorStatus" Text="Меняет ArrowCursor.png, ArrowFarCursor.png и IBeamCursor.png." Foreground="#93B0D4" FontSize="11.5" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="Roblox cursor preview" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="LblCursorStatus" Text="Replaces ArrowCursor.png, ArrowFarCursor.png and IBeamCursor.png." Foreground="#93B0D4" FontSize="11.5" Margin="0,3,0,0" TextWrapping="Wrap"/>
                           </StackPanel>
-                          <Button Grid.Column="2" Content="Применить сейчас" Style="{StaticResource AccentPillButtonStyle}"
+                          <Button Grid.Column="2" Content="Apply now" Style="{StaticResource AccentPillButtonStyle}"
                                   VerticalAlignment="Center" Click="ApplyCursorNow_Click"/>
                         </Grid>
                       </Border>
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Набор курсора" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Cursor set" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <ComboBox x:Name="CmbCursorSet" Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="SettingCombo_Changed">
-                          <ComboBoxItem Content="По умолчанию"/>
-                          <ComboBoxItem Content="Сине-белый (BetterBlox)"/>
-                          <ComboBoxItem Content="Старый (2006)"/>
-                          <ComboBoxItem Content="Старый (2013)"/>
-                          <ComboBoxItem Content="Точка (Crosshair)"/>
-                          <ComboBoxItem Content="Пользовательский"/>
+                          <ComboBoxItem Content="Default"/>
+                          <ComboBoxItem Content="Blue and white (BetterBlox)"/>
+                          <ComboBoxItem Content="Classic (2006)"/>
+                          <ComboBoxItem Content="Classic (2013)"/>
+                          <ComboBoxItem Content="Dot (Crosshair)"/>
+                          <ComboBoxItem Content="Custom"/>
                         </ComboBox>
                       </Grid>
 
-                      <TextBlock Text="Свой курсор (.png)" Foreground="#DCEBFF" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                      <TextBlock Text="Custom cursor (.png)" Foreground="#DCEBFF" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBox x:Name="TxtCustomCursor" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,8,0" IsReadOnly="True"/>
-                        <Button Grid.Column="1" Content="Выбрать .png" Style="{StaticResource PillButtonStyle}" Click="BrowseCustomCursor_Click"/>
+                        <Button Grid.Column="1" Content="Choose PNG" Style="{StaticResource PillButtonStyle}" Click="BrowseCustomCursor_Click"/>
                       </Grid>
 
                       <!-- Cursor Size Slider -->
                       <Border CornerRadius="{DynamicResource Round}" Background="#22152E52" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,14">
                         <StackPanel>
                           <Grid Margin="0,0,0,8">
-                            <TextBlock Text="Размер курсора" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="Cursor size" Foreground="White" FontSize="13.5" FontWeight="SemiBold"/>
                             <TextBlock x:Name="LblCursorSize" Text="64 px" Foreground="#6BC8FF" FontSize="14" FontWeight="Bold" HorizontalAlignment="Right"/>
                           </Grid>
                           <Slider x:Name="SliderCursorSize" Minimum="24" Maximum="128" Value="64" TickFrequency="4"
                                   IsSnapToTickEnabled="True" Style="{StaticResource ModernSliderStyle}" ValueChanged="CursorSizeSlider_Changed"/>
-                          <TextBlock Text="Стандартный размер Roblox: 64 px. Можно сделать меньше (24–48 px) или крупнее (80–128 px)." Foreground="#88A8CE" FontSize="11.5" Margin="0,6,0,0"/>
+                          <TextBlock Text="Roblox uses 64 px by default. Choose a size between 24 and 128 px." Foreground="#88A8CE" FontSize="11.5" Margin="0,6,0,0"/>
                         </StackPanel>
                       </Border>
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Свои звуки (выбрать папку)" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Custom sounds folder" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkOldSounds" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="OwnSounds_Click"/>
                       </Grid>
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Тёмный курсор" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Dark cursor" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkDarkCursor" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
-                      <TextBlock Text="Пользовательский шрифт (.ttf / .otf)" Foreground="White" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                      <TextBlock Text="Custom font (.ttf or .otf)" Foreground="White" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
                       <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBox x:Name="TxtCustomFont" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,8,0" TextChanged="SettingText_Changed"/>
-                        <Button Grid.Column="1" Content="Обзор..." Style="{StaticResource PillButtonStyle}" Click="BrowseFont_Click"/>
+                        <Button Grid.Column="1" Content="Browse…" Style="{StaticResource PillButtonStyle}" Click="BrowseFont_Click"/>
                       </Grid>
                       <StackPanel Orientation="Horizontal">
-                        <Button Content="Открыть папку Mods" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="OpenModsFolder_Click"/>
-                        <Button Content="Сбросить моды" Style="{StaticResource PillButtonStyle}" Click="ResetMods_Click"/>
+                        <Button Content="Open mods folder" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="OpenModsFolder_Click"/>
+                        <Button Content="Reset mods" Style="{StaticResource PillButtonStyle}" Click="ResetMods_Click"/>
                       </StackPanel>
                     </StackPanel>
 
                     <!-- 5. ВНЕШНИЙ ВИД И ИКОНКА ЛАУНЧЕРА -->
                     <StackPanel x:Name="PanelAppearance" Visibility="Collapsed">
-                      <TextBlock Text="Оформление" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                      <TextBlock Text="Изменения видны сразу и сохраняются автоматически." Foreground="#AABAD1" Margin="0,0,0,14"/>
+                      <TextBlock Text="Appearance" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                      <TextBlock Text="Your changes appear immediately and save automatically." Foreground="#AABAD1" Margin="0,0,0,14"/>
+                      <Border CornerRadius="15" Background="#481A2A45" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="16,13" Margin="0,0,0,18">
+                        <Grid>
+                          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                          <DockPanel>
+                            <Button x:Name="TestClick" DockPanel.Dock="Right" Style="{StaticResource PillButtonStyle}" Padding="15,8" ToolTip="Test the selected sound and effect">
+                              <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Text="Preview" VerticalAlignment="Center"/></StackPanel>
+                            </Button>
+                            <StackPanel VerticalAlignment="Center">
+                              <TextBlock Text="Button feedback" Foreground="White" FontWeight="SemiBold" FontSize="16"/>
+                              <TextBlock Text="Sounds and effects for the launcher only" Foreground="#A6BAD6" FontSize="12" Margin="0,3,0,0"/>
+                            </StackPanel>
+                          </DockPanel>
+                          <Grid Grid.Row="1" Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.35*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,12,0">
+                              <TextBlock Text="Click sound" FontWeight="SemiBold" FontSize="13" Foreground="#DDEAFF" Margin="0,0,0,7"/>
+                              <ComboBox x:Name="ClickSound" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="FeedbackChanged">
+                                <ComboBoxItem Content="Off"/><ComboBoxItem Content="Bubble"/><ComboBoxItem Content="Crystal"/><ComboBoxItem Content="Arcade"/>
+                              </ComboBox>
+                            </StackPanel>
+                            <Grid Grid.Column="1" Margin="10,0,22,0">
+                              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                              <DockPanel Margin="0,0,0,7"><TextBlock Text="Volume" FontSize="13" Foreground="#DDEAFF" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="ClickLevel" Foreground="{DynamicResource Highlight}" FontSize="13" TextAlignment="Right"/></DockPanel>
+                              <Slider x:Name="ClickVolume" Grid.Row="1" Style="{StaticResource ModernSliderStyle}" VerticalAlignment="Center" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="FeedbackChanged" AutomationProperties.Name="Click volume"/>
+                            </Grid>
+                            <StackPanel Grid.Column="2" Margin="4,0,0,0">
+                              <TextBlock Text="Click effect" Foreground="#DDEAFF" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,7"/>
+                              <ComboBox x:Name="ClickEffect" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="FeedbackChanged">
+                                <ComboBoxItem Content="Off"/><ComboBoxItem Content="Sparkles"/><ComboBoxItem Content="Ripple"/>
+                              </ComboBox>
+                            </StackPanel>
+                          </Grid>
+                        </Grid>
+                      </Border>
                       <StackPanel x:Name="Studio"/>
                       <ComboBox x:Name="CmbTheme" Visibility="Collapsed" SelectionChanged="SettingCombo_Changed"/>
                                             <!-- КАСТОМИЗАЦИЯ ИКОНКИ ЛАУНЧЕРА -->
-                      <TextBlock Text="Кастомная иконка лаунчера" Foreground="White" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                      <TextBlock Text="Меняет логотип в шапке окна, на панели задач и в системном трее." Foreground="#88A8CE" FontSize="12" Margin="0,0,0,12"/>
+                      <TextBlock Text="Launcher icon" Foreground="White" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                      <TextBlock Text="Change the logo in the title bar, taskbar and system tray." Foreground="#88A8CE" FontSize="12" Margin="0,0,0,12"/>
                       <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto"/>
@@ -875,9 +882,9 @@
                         </Border>
                         <TextBox x:Name="TxtCustomIconPath" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}"
                                  VerticalAlignment="Center" Margin="0,0,8,0" IsReadOnly="True"/>
-                        <Button Grid.Column="2" Content="Выбрать (.png / .ico)" Style="{StaticResource AccentPillButtonStyle}"
+                        <Button Grid.Column="2" Content="Choose PNG or ICO" Style="{StaticResource AccentPillButtonStyle}"
                                 VerticalAlignment="Center" Margin="0,0,6,0" Click="BrowseCustomIcon_Click"/>
-                        <Button Grid.Column="3" Content="Сбросить" Style="{StaticResource PillButtonStyle}"
+                        <Button Grid.Column="3" Content="Reset" Style="{StaticResource PillButtonStyle}"
                                 VerticalAlignment="Center" Click="ResetCustomIcon_Click"/>
                       </Grid>
 
@@ -885,13 +892,13 @@
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Анимация фона" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Animate background" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkParticles" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Показывать логотип в верхней панели" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Show logo in the top bar" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkShowLogo" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
@@ -899,80 +906,80 @@
                     </StackPanel>
 
                     <!-- 6. ЗАПУСК И КЛИЕНТ -->
-                    <StackPanel x:Name="PanelDeployment" Visibility="Collapsed"><Button Content="Язык и ярлыки / Language" Click="SetupClick" Style="{StaticResource PillButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,14"/>
-                      <TextBlock Text="Запуск и Клиент" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                      <TextBlock Text="Язык игры при запуске Roblox" Foreground="White" Margin="0,12,0,4"/>
+                    <StackPanel x:Name="PanelDeployment" Visibility="Collapsed"><Button Content="Manage shortcuts" Click="SetupClick" Style="{StaticResource PillButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,14"/>
+                      <TextBlock Text="Launch and client" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                      <TextBlock Text="Roblox game language" Foreground="White" Margin="0,12,0,4"/>
                       <ComboBox x:Name="GameLanguagePicker" Style="{StaticResource ModernComboBoxStyle}" HorizontalAlignment="Left" SelectionChanged="SettingCombo_Changed" Margin="0,0,0,18">
-                        <ComboBoxItem Content="По умолчанию"/><ComboBoxItem Content="English"/><ComboBoxItem Content="Русский"/>
+                        <ComboBoxItem Content="Default"/><ComboBoxItem Content="English"/><ComboBoxItem Content="Russian"/>
                       </ComboBox>
 
                       <Border CornerRadius="{DynamicResource Round}" Background="#24152E54" BorderBrush="#485AA6FF" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                         <StackPanel>
-                          <TextBlock Text="Активный режим: Официальный Roblox" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
-                          <TextBlock x:Name="LblDetectedPlayerPath" Text="Player: поиск..." Foreground="#9FC4EE" FontSize="12" Margin="0,6,0,2" TextTrimming="CharacterEllipsis"/>
-                          <TextBlock x:Name="LblDetectedStudioPath" Text="Studio: поиск..." Foreground="#9FC4EE" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="Official Roblox client" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
+                          <TextBlock x:Name="LblDetectedPlayerPath" Text="Player • Looking for installation…" Foreground="#9FC4EE" FontSize="12" Margin="0,6,0,2" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock x:Name="LblDetectedStudioPath" Text="Studio • Looking for installation…" Foreground="#9FC4EE" FontSize="12" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                       </Border>
 
-                      <TextBlock Text="Ручной путь к RobloxPlayerBeta.exe (необязательно)" Foreground="White" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                      <TextBlock Text="RobloxPlayerBeta.exe path (optional)" Foreground="White" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
                       <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBox x:Name="TxtCustomRobloxPath" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,8,0" TextChanged="SettingText_Changed"/>
-                        <Button Grid.Column="1" Content="Обзор..." Style="{StaticResource PillButtonStyle}" Margin="0,0,6,0" Click="BrowseRobloxExe_Click"/>
-                        <Button Grid.Column="2" Content="Авто" Style="{StaticResource PillButtonStyle}" Click="ClearCustomRobloxPath_Click"/>
+                        <Button Grid.Column="1" Content="Browse…" Style="{StaticResource PillButtonStyle}" Margin="0,0,6,0" Click="BrowseRobloxExe_Click"/>
+                        <Button Grid.Column="2" Content="Auto" Style="{StaticResource PillButtonStyle}" Click="ClearCustomRobloxPath_Click"/>
                       </Grid>
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Показывать загрузочный экран при запуске Roblox" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Show the splash screen when Roblox starts" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkShowSplash" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Автоприменение настроек перед запуском" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Apply settings before launch" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkAutoApply" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Подтверждать запуск Roblox" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Confirm before launching Roblox" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkConfirmLaunch" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Сворачивать после запуска игры" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Minimize after launch" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkMinimizeOnLaunch" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="0,0,0,18">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Закрывать лаунчер после запуска игры" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
+                        <TextBlock Text="Close BetterBlox after launch" Foreground="#DCEBFF" FontSize="13.5" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkCloseAfterLaunch" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <StackPanel Orientation="Horizontal">
-                        <Button Content="Установить / Обновить Roblox" Style="{StaticResource AccentPillButtonStyle}" Margin="0,0,8,0" Click="AutoInstallRoblox_Click"/>
-                        <Button Content="Открыть папку Versions" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="OpenVersionsFolder_Click"/>
-                        <Button Content="Пересканировать" Style="{StaticResource PillButtonStyle}" Click="RefreshRoblox_Click"/>
+                        <Button Content="Install or update Roblox" Style="{StaticResource AccentPillButtonStyle}" Margin="0,0,8,0" Click="AutoInstallRoblox_Click"/>
+                        <Button Content="Open Versions folder" Style="{StaticResource PillButtonStyle}" Margin="0,0,8,0" Click="OpenVersionsFolder_Click"/>
+                        <Button Content="Rescan" Style="{StaticResource PillButtonStyle}" Click="RefreshRoblox_Click"/>
                       </StackPanel>
                     </StackPanel>
 
                     <!-- 7. ТРЕЙ И ПОВЕДЕНИЕ -->
                     <StackPanel x:Name="PanelBehaviour" Visibility="Collapsed">
-                      <TextBlock Text="Трей и Поведение" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                      <TextBlock Text="Кастомный трей Roblox (правый клик по иконке возле часов) и бэкапы." Foreground="#93B0D4" FontSize="12.5" Margin="0,0,0,18"/>
+                      <TextBlock Text="Tray and behavior" Foreground="White" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                      <TextBlock Text="Manage the notification area icon, window behavior and backups." Foreground="#93B0D4" FontSize="12.5" Margin="0,0,0,18"/>
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
-                          <TextBlock Text="Показывать кастомную иконку в трее" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
-                          <TextBlock Text="Быстрый запуск Roblox, Studio, применение настроек и закрытие игры из трея." Foreground="#88A8CE" FontSize="12"/>
+                          <TextBlock Text="Show the BetterBlox tray icon" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
+                          <TextBlock Text="Right-click the icon to open Roblox or Studio, apply settings or close Roblox." Foreground="#88A8CE" FontSize="12"/>
                         </StackPanel>
                         <CheckBox x:Name="ChkEnableTray" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
-                      <Grid Margin="0,0,0,14">
+                      <Grid Margin="0,0,0,14" IsEnabled="{Binding ElementName=ChkEnableTray,Path=IsChecked}"><Grid.Style><Style TargetType="Grid"><Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger></Style.Triggers></Style></Grid.Style>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
-                          <TextBlock Text="Сворачивать в трей вместо закрытия" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
-                          <TextBlock Text="Кнопка ✕ прячет BetterBlox в трей (полный выход — через меню трея)." Foreground="#88A8CE" FontSize="12"/>
+                          <TextBlock Text="Keep running in the system tray" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
+                          <TextBlock Text="Close the window silently. To quit, select Exit in the tray menu." Foreground="#88A8CE" FontSize="12"/>
                         </StackPanel>
                         <CheckBox x:Name="ChkMinimizeToTray" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
@@ -981,18 +988,18 @@
 
                       <Grid Margin="0,0,0,14">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Резервная копия ClientAppSettings.json и XML" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Back up ClientAppSettings.json and XML settings" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkBackupSettings" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
                       <Grid Margin="0,0,0,18">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="Автоочистка устаревшего кэша" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Clear outdated cache automatically" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <CheckBox x:Name="ChkCleanCache" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" Click="SettingControl_Changed"/>
                       </Grid>
 
                       <Border Height="1" Background="{StaticResource BrushDivider}" Margin="0,4,0,16"/>
-                      <TextBlock Text="Опасная зона" Foreground="#FFB4B4" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                      <Button Content="Сбросить все настройки" Style="{StaticResource PillButtonStyle}" HorizontalAlignment="Left" Click="ResetAllSettings_Click"/>
+                      <TextBlock Text="Reset preferences" Foreground="#FFB4B4" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                      <Button Content="Reset all settings" Style="{StaticResource PillButtonStyle}" HorizontalAlignment="Left" Click="ResetAllSettings_Click"/>
                     </StackPanel>
                   </Grid>
                 </ScrollViewer>
@@ -1002,5 +1009,6 @@
         </Grid>
       </Grid>
     </Grid>
+    </AdornerDecorator>
   </Border>
 </Window>

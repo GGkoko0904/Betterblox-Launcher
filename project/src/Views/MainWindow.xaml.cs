@@ -39,13 +39,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         _settings = LauncherSettings.Load();
+        _settings.NormalizeLabels();
         InitializeComponent();
         InitStudio();
         _settingsSaveTimer.Tick += (_, _) =>
         {
             _settingsSaveTimer.Stop();
-            try { _settings.Save(); SettingsSavedHint.Text = "Сохранено"; }
-            catch { SettingsSavedHint.Text = "Ошибка сохранения"; }
+            try { _settings.Save(); SettingsSavedHint.Text = "Saved"; }
+            catch { SettingsSavedHint.Text = "Could not save"; }
         };
         ListFastFlags.ItemsSource = _fastFlags;
 
@@ -53,7 +54,7 @@ public partial class MainWindow : Window
         {
             if (preferences?.GetValue("SetupLanguage") is string language && language is "English" or "Russian")
             {
-                _settings.Language = language == "Russian" ? "Русский" : "English";
+                _settings.Language = "English";
                 _settings.SetupDone = true;
                 _settings.Save();
                 preferences.DeleteValue("SetupLanguage", false);
@@ -66,7 +67,7 @@ public partial class MainWindow : Window
         ApplyThemeVisuals();
         RefreshRobloxInfo();
 
-        Loaded += async (_,_) => { TranslateUi(); await LoadProfileAsync(); };
+        Loaded += async (_,_) => { await LoadProfileAsync(); };
         Activated += CheckActiveProfile;
         Closing += MainWindow_Closing;
         Closed += MainWindow_Closed;
@@ -81,19 +82,19 @@ public partial class MainWindow : Window
         if (!_settings.EnableTrayIcon) return;
 
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Открыть BetterBlox", null, (_, _) => Dispatcher.Invoke(RestoreFromTray));
+        menu.Items.Add("Open BetterBlox", null, (_, _) => Dispatcher.Invoke(RestoreFromTray));
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("▶ Запустить Roblox", null, (_, _) => Dispatcher.Invoke(() => Play_Click(this, new RoutedEventArgs())));
-        menu.Items.Add("🛠 Запустить Studio", null, (_, _) => Dispatcher.Invoke(() => LaunchStudio_Click(this, new RoutedEventArgs())));
-        menu.Items.Add("⚙ Применить настройки", null, (_, _) => Dispatcher.Invoke(() => SaveAndApply_Click(this, new RoutedEventArgs())));
+        menu.Items.Add("▶ Launch Roblox", null, (_, _) => Dispatcher.Invoke(() => Play_Click(this, new RoutedEventArgs())));
+        menu.Items.Add("Launch Studio", null, (_, _) => Dispatcher.Invoke(() => LaunchStudio_Click(this, new RoutedEventArgs())));
+        menu.Items.Add("Apply settings", null, (_, _) => Dispatcher.Invoke(() => SaveAndApply_Click(this, new RoutedEventArgs())));
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("■ Закрыть Roblox", null, (_, _) =>
+        menu.Items.Add("Close Roblox", null, (_, _) =>
         {
             int k = RobloxService.KillRunningRoblox();
-            Dispatcher.Invoke(() => ShowToast(k > 0 ? $"Закрыто процессов Roblox: {k}" : "Roblox не запущен."));
+            Dispatcher.Invoke(() => ShowToast(k > 0 ? $"Closed {k} Roblox processes" : "Roblox is not running."));
         });
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Выход", null, (_, _) =>
+        menu.Items.Add("Exit", null, (_, _) =>
         {
             _reallyExit = true;
             Dispatcher.Invoke(Close);
@@ -101,7 +102,7 @@ public partial class MainWindow : Window
 
         _trayIcon = new Forms.NotifyIcon
         {
-            Text = "BetterBlox — Официальный Roblox",
+            Text = "BetterBlox",
             ContextMenuStrip = menu,
             Icon = LoadWindowsIconForTray(),
             Visible = true
@@ -162,13 +163,12 @@ public partial class MainWindow : Window
         {
             e.Cancel = true;
             Hide();
-            _trayIcon?.ShowBalloonTip(1800, "BetterBlox", "Лаунчер свёрнут в трей.", Forms.ToolTipIcon.Info);
         }
     }
 
     private void MainWindow_Closed(object? sender, EventArgs e)
     {
-        _cloudRequest?.Cancel();
+        _sounds.Dispose();
         _profileRequest?.Cancel();
         _settingsSaveTimer.Stop();
         try { _settings.Save(); } catch { }
@@ -261,22 +261,22 @@ public partial class MainWindow : Window
         {
             FilesVersionText.Text = $"Roblox Player Official • {_playerInfo.VersionName}";
             FilesPathText.Text = _playerInfo.ExecutablePath ?? string.Empty;
-            FilesStatsText.Text = $"{_playerInfo.FileCount} файлов • {_playerInfo.SizeMb} МБ";
+            FilesStatsText.Text = $"{_playerInfo.FileCount} files • {_playerInfo.SizeMb} MB";
         }
         else
         {
-            FilesVersionText.Text = "Официальный Roblox Player не найден";
+            FilesVersionText.Text = "Roblox Player not found";
             FilesPathText.Text = RobloxService.OfficialVersionsRoot;
-            FilesStatsText.Text = "Установите Roblox с официального сайта roblox.com";
+            FilesStatsText.Text = "Install Roblox from roblox.com";
         }
 
         string? cfgPath = RobloxService.GetClientSettingsPath(_settings);
         ClientSettingsInfoText.Text = cfgPath is not null
             ? $"ClientAppSettings.json: {cfgPath}\nGlobalBasicSettings_13.xml: {RobloxService.GlobalBasicSettingsPath}"
-            : "Появится автоматически после установки официального Roblox Player.";
+            : "The player will appear here after installation.";
 
-        LblDetectedPlayerPath.Text = _playerInfo.IsInstalled ? $"Player: {_playerInfo.ExecutablePath}" : "Player: не найден";
-        LblDetectedStudioPath.Text = _studioInfo.IsInstalled ? $"Studio: {_studioInfo.ExecutablePath}" : "Studio: не найден";
+        LblDetectedPlayerPath.Text = _playerInfo.IsInstalled ? $"Player: {_playerInfo.ExecutablePath}" : "Player • Not found";
+        LblDetectedStudioPath.Text = _studioInfo.IsInstalled ? $"Studio: {_studioInfo.ExecutablePath}" : "Studio • Not found";
     }
 
     private void RefreshRoblox_Click(object sender, RoutedEventArgs e)
@@ -298,7 +298,7 @@ public partial class MainWindow : Window
         }
 
         if (_settings.ConfirmLaunch &&
-            MessageBox.Show("Запустить официальный Roblox Player?", "BetterBlox",
+            MessageBox.Show("Launch Roblox Player?", "BetterBlox",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
@@ -307,22 +307,22 @@ public partial class MainWindow : Window
         {
             splash = new SplashWindow(_settings.Theme, _settings.CustomIconPath);
             splash.Show();
-            splash.UpdateProgress(18, "Подготовка официального Roblox...", "Загрузка конфигурации и FastFlags");
+            splash.UpdateProgress(18, "Preparing Roblox…", "Loading settings and FastFlags");
             await System.Threading.Tasks.Task.Delay(250);
         }
 
         if (_settings.AutoApplyFlagsOnLaunch)
         {
-            splash?.UpdateProgress(42, "Применение настроек...", "Обновление GlobalBasicSettings_13.xml и ClientAppSettings.json");
+            splash?.UpdateProgress(42, "Applying settings…", "Updating GlobalBasicSettings_13.xml and ClientAppSettings.json");
             RobloxService.ApplySettingsToOfficialRoblox(_settings);
             await System.Threading.Tasks.Task.Delay(200);
 
-            splash?.UpdateProgress(68, "Установка курсора...", $"Размер: {_settings.CursorSize} px • {_settings.CursorSet}");
+            splash?.UpdateProgress(68, "Applying cursor…", $"{_settings.CursorSize} px • {_settings.CursorSet}");
             ModService.ApplyCursorPreset(_settings);
             await System.Threading.Tasks.Task.Delay(220);
         }
 
-        splash?.UpdateProgress(88, "Запуск Roblox Player...", "Ожидание окна игры...");
+        splash?.UpdateProgress(88, "Launching Roblox Player…", "Waiting for the game window…");
         var result = RobloxService.LaunchOfficialRoblox(
             "RobloxPlayerBeta.exe", "Roblox Player", _settings, applyFlagsFirst: false);
 
@@ -336,7 +336,7 @@ public partial class MainWindow : Window
 
         if (splash is not null)
         {
-            splash.UpdateProgress(100, "Roblox запущен!", "Приятной игры");
+            splash.UpdateProgress(100, "Roblox is running", "Enjoy your game!");
             await System.Threading.Tasks.Task.Delay(1100);
             splash.Close();
         }
@@ -413,7 +413,7 @@ public partial class MainWindow : Window
     private void CheckDiskSpace_Click(object sender, RoutedEventArgs e)
     {
         var disk = RobloxService.InspectDiskSpace();
-        DiskSpaceText.Text = $"Диск {disk.DriveName}: свободно {disk.FreeGb} ГБ из {disk.TotalGb} ГБ • Roblox: {disk.RobloxSizeMb} МБ • Кэш: {disk.CacheSizeMb} МБ";
+        DiskSpaceText.Text = $"Drive {disk.DriveName} • {disk.FreeGb} GB free of {disk.TotalGb} GB • Roblox {disk.RobloxSizeMb} MB • Cache {disk.CacheSizeMb} MB";
     }
 
     private void OpenClientSettingsFolder_Click(object sender, RoutedEventArgs e)
@@ -422,7 +422,7 @@ public partial class MainWindow : Window
         string? dir = cfg is not null ? Path.GetDirectoryName(cfg) : null;
         if (dir is null)
         {
-            MessageBox.Show("Сначала установите официальный Roblox Player.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Install Roblox Player first.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         Directory.CreateDirectory(dir);
@@ -432,7 +432,7 @@ public partial class MainWindow : Window
     private void CleanCache_Click(object sender, RoutedEventArgs e)
     {
         int removed = RobloxService.CleanCacheAndLogs();
-        CacheCleanText.Text = $"Очищено временных файлов: {removed}.";
+        CacheCleanText.Text = $"Removed {removed} temporary files.";
         CheckDiskSpace_Click(sender, e);
     }
 
@@ -441,8 +441,8 @@ public partial class MainWindow : Window
         SaveSettingsFromUi();
         var dialog = new SaveFileDialog
         {
-            Title = "Экспорт настроек BetterBlox",
-            Filter = "JSON файлы (*.json)|*.json",
+            Title = "Export BetterBlox settings",
+            Filter = "JSON files (*.json)|*.json",
             FileName = "BetterBlox_Config.json"
         };
         if (dialog.ShowDialog() == true)
@@ -451,11 +451,11 @@ public partial class MainWindow : Window
             {
                 File.WriteAllText(dialog.FileName,
                     JsonSerializer.Serialize(_settings, new JsonSerializerOptions { WriteIndented = true }));
-                MessageBox.Show("Настройки успешно экспортированы!", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Settings exported.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка экспорта: {ex.Message}", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Could not export settings. {ex.Message}", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
@@ -464,8 +464,8 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Импорт настроек BetterBlox",
-            Filter = "JSON файлы (*.json)|*.json"
+            Title = "Import BetterBlox settings",
+            Filter = "JSON files (*.json)|*.json"
         };
         if (dialog.ShowDialog() == true)
         {
@@ -483,12 +483,12 @@ public partial class MainWindow : Window
                     ApplyCustomIconVisuals();
                     SetupCustomTrayIcon();
                     RefreshRobloxInfo();
-                    MessageBox.Show("Конфигурация импортирована!", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Settings imported.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка импорта: {ex.Message}", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Could not import settings. {ex.Message}", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
@@ -499,6 +499,8 @@ public partial class MainWindow : Window
     private void LoadSettingsIntoUi()
     {
         _loadingUi = true;
+        _settings.NormalizeLabels();
+        LoadFeedback();
 
         LogoBadge.Visibility = _settings.ShowLogoInHeader ? Visibility.Visible : Visibility.Collapsed;
         ParticleScene.IsAnimationEnabled = _settings.EnableParticles;
@@ -509,9 +511,9 @@ public partial class MainWindow : Window
         ChkUnlimitedFps.IsChecked = unlimited;
         SliderFps.IsEnabled = !unlimited;
         SliderFps.Value = Math.Clamp(unlimited ? 144 : _settings.FpsLimit, 24, 1000);
-        LblFpsValue.Text = unlimited ? "Без лимита" : $"{_settings.FpsLimit} FPS";
+        LblFpsValue.Text = unlimited ? "Unlimited" : $"{_settings.FpsLimit} FPS";
         SliderQuality.Value = Math.Clamp(_settings.GraphicsQualityLevel, 0, 10);
-        LblQualityValue.Text = _settings.GraphicsQualityLevel == 0 ? "Авто" : $"{_settings.GraphicsQualityLevel} / 10";
+        LblQualityValue.Text = _settings.GraphicsQualityLevel == 0 ? "Auto" : $"{_settings.GraphicsQualityLevel} / 10";
         ChkShowFps.IsChecked = _settings.ShowFpsCounter;
         SelectComboText(CmbRenderMode, _settings.RenderingMode);
         SelectComboText(CmbMsaa, _settings.MsaaSamples);
@@ -597,9 +599,9 @@ public partial class MainWindow : Window
         _settings.FpsLimit = ChkUnlimitedFps.IsChecked == true ? 0 : (int)SliderFps.Value;
         _settings.GraphicsQualityLevel = (int)SliderQuality.Value;
         _settings.ShowFpsCounter = ChkShowFps.IsChecked == true;
-        _settings.RenderingMode = GetComboText(CmbRenderMode, "По умолчанию");
-        _settings.MsaaSamples = GetComboText(CmbMsaa, "По умолчанию");
-        _settings.LightingTechnology = GetComboText(CmbLighting, "По умолчанию");
+        _settings.RenderingMode = GetComboText(CmbRenderMode, "Default");
+        _settings.MsaaSamples = GetComboText(CmbMsaa, "Default");
+        _settings.LightingTechnology = GetComboText(CmbLighting, "Default");
         _settings.DisableShadows = ChkDisableShadows.IsChecked == true;
         _settings.DisablePostFx = ChkDisablePostFx.IsChecked == true;
         _settings.DisableGrass = ChkDisableGrass.IsChecked == true;
@@ -622,7 +624,7 @@ public partial class MainWindow : Window
         _settings.LaunchNotifications = ChkLaunchNotifications.IsChecked == true;
 
         // Modding
-        _settings.CursorSet = GetComboText(CmbCursorSet, "По умолчанию");
+        _settings.CursorSet = GetComboText(CmbCursorSet, "Default");
         _settings.CustomCursorPath = TxtCustomCursor.Text.Trim();
         _settings.CursorSize = (int)SliderCursorSize.Value;
         _settings.OldOofSound = DeathChoice.SelectedIndex == 2;
@@ -637,8 +639,8 @@ public partial class MainWindow : Window
         UpdateCursorPreview();
 
         // Appearance
-        _settings.GameLanguage = GetComboText(GameLanguagePicker, "По умолчанию");
-        _settings.Theme = GetComboText(CmbTheme, "Сине-белая");
+        _settings.GameLanguage = GetComboText(GameLanguagePicker, "Default");
+        _settings.Theme = GetComboText(CmbTheme, "Blue and white");
         _settings.EnableParticles = ChkParticles.IsChecked == true;
         _settings.ShowLogoInHeader = ChkShowLogo.IsChecked == true;
         ParticleScene.IsAnimationEnabled = _settings.EnableParticles;
@@ -661,7 +663,7 @@ public partial class MainWindow : Window
         _settings.CustomFastFlags = _fastFlags.ToList();
 
         // Debounce disk writes: dragging a slider must not serialize settings dozens of times.
-        SettingsSavedHint.Text = "Сохранение…";
+        SettingsSavedHint.Text = "Saving…";
         _settingsSaveTimer.Stop();
         _settingsSaveTimer.Start();
 
@@ -707,8 +709,8 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Выберите иконку лаунчера",
-            Filter = "Изображения и иконки (*.png;*.ico;*.jpg)|*.png;*.ico;*.jpg"
+            Title = "Choose a launcher icon",
+            Filter = "Images and icons (*.png;*.ico;*.jpg)|*.png;*.ico;*.jpg"
         };
         if (dialog.ShowDialog() == true)
         {
@@ -716,7 +718,7 @@ public partial class MainWindow : Window
             TxtCustomIconPath.Text = dialog.FileName;
             _settings.Save();
             ApplyCustomIconVisuals();
-            SettingsSavedHint.Text = "Иконка обновлена";
+            SettingsSavedHint.Text = "Icon updated";
         }
     }
 
@@ -726,7 +728,7 @@ public partial class MainWindow : Window
         TxtCustomIconPath.Text = string.Empty;
         _settings.Save();
         ApplyCustomIconVisuals();
-        SettingsSavedHint.Text = "Иконка сброшена";
+        SettingsSavedHint.Text = "Icon reset";
     }
 
     // ================================================================
@@ -750,7 +752,7 @@ public partial class MainWindow : Window
     private void FpsSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (!IsLoaded || _loadingUi || LblFpsValue is null || SliderFps is null || ChkUnlimitedFps is null) return;
-        LblFpsValue.Text = ChkUnlimitedFps.IsChecked == true ? "Без лимита" : $"{(int)SliderFps.Value} FPS";
+        LblFpsValue.Text = ChkUnlimitedFps.IsChecked == true ? "Unlimited" : $"{(int)SliderFps.Value} FPS";
         SaveSettingsFromUi();
     }
 
@@ -759,7 +761,7 @@ public partial class MainWindow : Window
         if (!IsLoaded || _loadingUi || SliderFps is null || LblFpsValue is null || ChkUnlimitedFps is null) return;
         bool unlimited = ChkUnlimitedFps.IsChecked == true;
         SliderFps.IsEnabled = !unlimited;
-        LblFpsValue.Text = unlimited ? "Без лимита" : $"{(int)SliderFps.Value} FPS";
+        LblFpsValue.Text = unlimited ? "Unlimited" : $"{(int)SliderFps.Value} FPS";
         SaveSettingsFromUi();
     }
 
@@ -767,7 +769,7 @@ public partial class MainWindow : Window
     {
         if (!IsLoaded || _loadingUi || LblQualityValue is null || SliderQuality is null) return;
         int q = (int)SliderQuality.Value;
-        LblQualityValue.Text = q == 0 ? "Авто" : $"{q} / 10";
+        LblQualityValue.Text = q == 0 ? "Auto" : $"{q} / 10";
         SaveSettingsFromUi();
     }
 
@@ -786,7 +788,7 @@ public partial class MainWindow : Window
         SaveSettingsFromUi();
         var (ok, msg, _) = RobloxService.ApplySettingsToOfficialRoblox(_settings);
         var (cOk, cMsg) = ModService.ApplyCursorPreset(_settings);
-        SettingsSavedHint.Text = ok ? "✓ Настройки и курсор применены" : "Roblox не найден";
+        SettingsSavedHint.Text = ok ? "✓ Settings and cursor applied" : "Roblox not found";
         if (LblCursorStatus is not null) LblCursorStatus.Text = cMsg;
         ShowToast(cOk ? $"{msg} • {cMsg}" : msg);
         RefreshJsonPreview();
@@ -799,7 +801,7 @@ public partial class MainWindow : Window
         SaveSettingsFromUi();
         var (ok, msg) = ModService.ApplyCursorPreset(_settings);
         LblCursorStatus.Text = msg;
-        SettingsSavedHint.Text = ok ? "✓ Курсор применён" : "Ошибка курсора";
+        SettingsSavedHint.Text = ok ? "✓ Cursor applied" : "Could not apply cursor";
         ShowToast(msg);
         UpdateCursorPreview();
     }
@@ -808,15 +810,15 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Выберите PNG-изображение курсора",
-            Filter = "PNG изображения (*.png)|*.png"
+            Title = "Choose a PNG cursor",
+            Filter = "PNG images (*.png)|*.png"
         };
         if (dialog.ShowDialog() == true)
         {
             _settings.CustomCursorPath = dialog.FileName;
             TxtCustomCursor.Text = dialog.FileName;
-            SelectComboText(CmbCursorSet, "Пользовательский");
-            _settings.CursorSet = "Пользовательский";
+            SelectComboText(CmbCursorSet, "Custom");
+            _settings.CursorSet = "Custom";
             _settings.Save();
             UpdateCursorPreview();
             var (_, msg) = ModService.ApplyCursorPreset(_settings);
@@ -845,11 +847,11 @@ public partial class MainWindow : Window
         catch { }
     }
 
-    private void PresetDefault_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("По умолчанию");
-    private void PresetMaxFps_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Максимум FPS");
-    private void PresetEco_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Экономия ресурсов");
-    private void PresetBalance_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Баланс");
-    private void PresetUltra_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Ультра графика");
+    private void PresetDefault_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Default");
+    private void PresetMaxFps_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Maximum FPS");
+    private void PresetEco_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Power saving");
+    private void PresetBalance_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Balanced");
+    private void PresetUltra_Click(object sender, RoutedEventArgs e) => ApplyEnginePreset("Ultra");
 
     private void ApplyEnginePreset(string name)
     {
@@ -857,7 +859,7 @@ public partial class MainWindow : Window
         LoadSettingsIntoUi();
         _settings.Save();
         var (_, msg, _) = RobloxService.ApplySettingsToOfficialRoblox(_settings);
-        SettingsSavedHint.Text = $"Пресет «{name}» применён";
+        SettingsSavedHint.Text = $"Applied the {name} preset";
         ShowToast(msg);
     }
 
@@ -925,7 +927,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Ошибка JSON:\n{ex.Message}", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"Invalid JSON.\n{ex.Message}", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -937,14 +939,14 @@ public partial class MainWindow : Window
         try { UserMods.Apply(_settings); }
         catch (Exception ex)
         {
-            MessageBox.Show("Не получилось. Закрой Roblox и попробуй снова.\n" + ex.Message, "BetterBlox");
+            MessageBox.Show("Close Roblox and try again.\n" + ex.Message, "BetterBlox");
         }
     }
 
     private void UpdateSoundName()
     {
         ((ComboBoxItem)DeathChoice.Items[2]).Content = DeathChoice.SelectedIndex == 2
-            ? Path.GetFileName(_settings.DeathSoundPath) : L("Выбрать файл…","Choose file…");
+            ? Path.GetFileName(_settings.DeathSoundPath) : "Choose file…";
     }
 
     private void DeathChanged(object sender, SelectionChangedEventArgs e)
@@ -975,7 +977,7 @@ public partial class MainWindow : Window
     {
         if (ChkOldSounds.IsChecked == true)
         {
-            var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Папка со звуками (имена как у Roblox)" };
+            var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Choose a folder with matching Roblox sound filenames" };
             if (dialog.ShowDialog() == true) _settings.SoundsFolderPath = dialog.FolderName;
             else ChkOldSounds.IsChecked = false;
         }
@@ -985,7 +987,7 @@ public partial class MainWindow : Window
 
     private void BrowseFont_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Title = "Выберите шрифт", Filter = "Шрифты (*.ttf;*.otf)|*.ttf;*.otf" };
+        var dialog = new OpenFileDialog { Title = "Choose a font", Filter = "Fonts (*.ttf;*.otf)|*.ttf;*.otf" };
         if (dialog.ShowDialog() == true) TxtCustomFont.Text = dialog.FileName;
     }
 
@@ -993,7 +995,7 @@ public partial class MainWindow : Window
 
     private void OpenModCategory_Click(object sender, RoutedEventArgs e)
     {
-        string category = (sender as FrameworkElement)?.Tag?.ToString() ?? "Прочее";
+        string category = (sender as FrameworkElement)?.Tag?.ToString() ?? "Other";
         string folder = Path.Combine(LauncherSettings.ModsFolderPath, category);
         Directory.CreateDirectory(folder);
         Process.Start(new ProcessStartInfo("explorer.exe", folder) { UseShellExecute = true });
@@ -1001,13 +1003,13 @@ public partial class MainWindow : Window
 
     private void InstallModZip_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Title = "Выберите ZIP-пакет мода Roblox", Filter = "ZIP-архив (*.zip)|*.zip" };
+        var dialog = new OpenFileDialog { Title = "Select a Roblox mod ZIP", Filter = "ZIP archive (*.zip)|*.zip" };
         if (dialog.ShowDialog() != true) return;
 
         var exes = RobloxService.FindAllOfficialPlayerExecutables(_settings.CustomRobloxPath);
         if (exes.Count == 0)
         {
-            MessageBox.Show("Официальный Roblox Player не найден. Установите Roblox или укажите путь к нему.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Install Roblox Player or set the path to its executable.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -1026,12 +1028,12 @@ public partial class MainWindow : Window
                     if (string.IsNullOrWhiteSpace(entry.Name)) continue;
                     string relative = entry.FullName.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
                     if (Path.IsPathRooted(relative) || relative.Split(Path.DirectorySeparatorChar).Any(part => part == ".."))
-                        throw new InvalidDataException($"Недопустимый путь в архиве: {entry.FullName}");
+                        throw new InvalidDataException($"Invalid archive path — {entry.FullName}");
 
                     string destination = Path.GetFullPath(Path.Combine(versionDir, relative));
                     string root = Path.GetFullPath(versionDir) + Path.DirectorySeparatorChar;
                     if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException($"Путь выходит за папку Roblox: {entry.FullName}");
+                        throw new InvalidDataException($"Path outside the Roblox folder — {entry.FullName}");
 
                     string backup = Path.Combine(ModBackupRoot, versionName, relative);
                     Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
@@ -1049,11 +1051,11 @@ public partial class MainWindow : Window
                     installed++;
                 }
             }
-            MessageBox.Show($"Мод установлен. Записано файлов: {installed}. Перезапустите Roblox, чтобы проверить изменения.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show($"Mod installed. Updated {installed} files. Restart Roblox to see your changes.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Не удалось установить мод:\n{ex.Message}\n\nЕсли архив содержит папку-обёртку, перепакуйте его так, чтобы папка content или другой целевой путь находился в корне ZIP.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"Could not install this mod.\n{ex.Message}\n\nMake sure the content folder or other target folder is at the root of the ZIP.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1074,7 +1076,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Закрой Roblox и попробуй снова.\n" + ex.Message, "BetterBlox");
+            MessageBox.Show("Close Roblox and try again.\n" + ex.Message, "BetterBlox");
             return;
         }
         var exes = RobloxService.FindAllOfficialPlayerExecutables(_settings.CustomRobloxPath);
@@ -1105,7 +1107,7 @@ public partial class MainWindow : Window
                 File.Delete(manifest);
             }
         }
-        _settings.CursorSet = "По умолчанию";
+        _settings.CursorSet = "Default";
         _settings.CustomCursorPath = string.Empty;
         _settings.OldOofSound = false;
         _settings.OldUiSounds = false;
@@ -1114,18 +1116,18 @@ public partial class MainWindow : Window
         LoadSettingsIntoUi();
         _settings.Save();
         var (_, msg) = ModService.RestoreDefaultCursors(_settings);
-        LblCursorStatus.Text = $"{msg} Восстановлено файлов модов: {restoredAssets}.";
+        LblCursorStatus.Text = $"{msg} Restored {restoredAssets} mod files.";
         UpdateCursorPreview();
     }
 
     private void BrowseRobloxExe_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Title = "Выберите официальный RobloxPlayerBeta.exe", Filter = "RobloxPlayerBeta.exe|RobloxPlayerBeta.exe" };
+        var dialog = new OpenFileDialog { Title = "Select the official RobloxPlayerBeta.exe", Filter = "RobloxPlayerBeta.exe|RobloxPlayerBeta.exe" };
         if (dialog.ShowDialog() == true)
         {
             if (dialog.FileName.Contains("Froststrap", StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show("Нельзя выбирать Froststrap!", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Select Roblox Player instead of Froststrap.", "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             TxtCustomRobloxPath.Text = dialog.FileName;
@@ -1147,7 +1149,7 @@ public partial class MainWindow : Window
 
     private void ResetAllSettings_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show("Сбросить все настройки BetterBlox?", "BetterBlox",
+        if (MessageBox.Show("Reset all BetterBlox settings?", "BetterBlox",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         _settings = new LauncherSettings { SetupDone = true };

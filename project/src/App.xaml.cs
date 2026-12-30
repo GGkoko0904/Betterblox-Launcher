@@ -7,9 +7,10 @@ public partial class App : Application
 {
     public App()
     {
+        BetterBlox.MainWindow.RegisterFeedback();
         DispatcherUnhandledException += (_, e) =>
         {
-            MessageBox.Show($"Ошибка запуска BetterBlox:\n\n{e.Exception.Message}",
+            MessageBox.Show($"BetterBlox could not start.\n\n{e.Exception.Message}",
                 "BetterBlox", MessageBoxButton.OK, MessageBoxImage.Error);
             e.Handled = true;
         };

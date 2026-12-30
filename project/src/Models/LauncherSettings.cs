@@ -22,17 +22,20 @@ public class LauncherSettings
     public int Tint { get; set; } = 55;
     public int PanelAlpha { get; set; } = 94;
     public int Speed { get; set; } = 100;
+    public int ClickSound { get; set; } = 1;
+    public int ClickVolume { get; set; } = 38;
+    public int ClickEffect { get; set; } = 1;
     public int AvatarScale { get; set; } = 100;
     public int Stars { get; set; } = 110;
-    public string PlayLabel { get; set; } = "Играть";
+    public string PlayLabel { get; set; } = "Play";
     public List<string> Favorites { get; set; } = new();
 
     // Profile / UI
     public bool SetupDone {get;set;}
-    public string GameLanguage { get; set; } = "По умолчанию";
+    public string GameLanguage { get; set; } = "Default";
     public string Language { get; set; } = "English";
-    public string Theme { get; set; } = "Сине-белая"; // Сине-белая, Тёмная, Глубокий океан, Ледяной неон
-    public string BootstrapperStyle { get; set; } = "BetterBlox (Сине-белый)";
+    public string Theme { get; set; } = "Blue and white"; // Сине-белая, Тёмная, Глубокий океан, Ледяной неон
+    public string BootstrapperStyle { get; set; } = "BetterBlox (Blue and white)";
     public bool EnableParticles { get; set; } = true;
     public bool ShowLogoInHeader { get; set; } = true;
     public string CustomIconPath { get; set; } = string.Empty;
@@ -47,7 +50,7 @@ public class LauncherSettings
     public bool DiscordAllowJoining { get; set; } = false;
     public bool DiscordShowAccount { get; set; } = true;
     public bool DiscordHideWhenIdle { get; set; } = false;
-    public string DiscordCustomStatus { get; set; } = "Играет через BetterBlox";
+    public string DiscordCustomStatus { get; set; } = "Playing via BetterBlox";
     public bool GameHistoryEnabled { get; set; } = true;
     public bool AllowMultiInstance { get; set; } = false;
     public bool LaunchNotifications { get; set; } = true;
@@ -56,9 +59,9 @@ public class LauncherSettings
     public int FpsLimit { get; set; } = 144; // 0 = Unlimited
     public int GraphicsQualityLevel { get; set; } = 0; // 0 = Авто/не менять, 1..10
     public bool ShowFpsCounter { get; set; } = true;
-    public string RenderingMode { get; set; } = "По умолчанию";
-    public string MsaaSamples { get; set; } = "По умолчанию";
-    public string LightingTechnology { get; set; } = "По умолчанию";
+    public string RenderingMode { get; set; } = "Default";
+    public string MsaaSamples { get; set; } = "Default";
+    public string LightingTechnology { get; set; } = "Default";
     public bool DisableShadows { get; set; } = false;
     public bool DisablePostFx { get; set; } = false;
     public bool DisableGrass { get; set; } = false;
@@ -70,7 +73,7 @@ public class LauncherSettings
     public int LowDetailDistance { get; set; } = 0;
 
     // Modding (Froststrap 1-to-1)
-    public string CursorSet { get; set; } = "По умолчанию";
+    public string CursorSet { get; set; } = "Default";
     public string CustomCursorPath { get; set; } = string.Empty;
     public int CursorSize { get; set; } = 64; // 24..128 px
     public bool OldOofSound { get; set; } = false;
@@ -125,6 +128,47 @@ public class LauncherSettings
         return new LauncherSettings();
     }
 
+    // Migrate built-in labels from 2.4 and earlier. Leave custom text and file paths alone.
+    public void NormalizeLabels()
+    {
+        static string ConvertLabel(string? value) => value switch
+        {
+            "По умолчанию" => "Default",
+            "Играть" => "Play",
+            "Сине-белая" => "Blue and white",
+            "Тёмная" => "Midnight",
+            "Глубокий океан" => "Deep ocean",
+            "Ледяной неон" => "Glacier",
+            "Аметист" => "Amethyst",
+            "Сакура" => "Cherry blossom",
+            "Закат" => "Sunset",
+            "Изумруд" => "Emerald",
+            "Рубин" => "Ruby",
+            "Янтарь" => "Amber",
+            "Лаванда" => "Lavender",
+            "Лайм" => "Lime",
+            "Сине-белый (BetterBlox)" => "Blue and white (BetterBlox)",
+            "Старый (2006)" => "Classic (2006)",
+            "Старый (2013)" => "Classic (2013)",
+            "Точка (Crosshair)" => "Dot (Crosshair)",
+            "Пользовательский" => "Custom",
+            "Русский" => "Russian",
+            "Выкл (0)" => "Off (0)",
+            "BetterBlox (Сине-белый)" => "BetterBlox (Blue and white)",
+            "Играет через BetterBlox" => "Playing via BetterBlox",
+            _ => value ?? string.Empty
+        };
+        Language = "English";
+        Theme = ConvertLabel(Theme);
+        GameLanguage = ConvertLabel(GameLanguage);
+        CursorSet = ConvertLabel(CursorSet);
+        RenderingMode = ConvertLabel(RenderingMode);
+        MsaaSamples = ConvertLabel(MsaaSamples);
+        LightingTechnology = ConvertLabel(LightingTechnology);
+        if (PlayLabel == "Играть") PlayLabel = "Play";
+        if (DiscordCustomStatus == "Играет через BetterBlox") DiscordCustomStatus = "Playing via BetterBlox";
+    }
+
     public void Save()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsFilePath)!);
@@ -136,12 +180,12 @@ public class LauncherSettings
     {
         switch (presetName)
         {
-            case "Максимум FPS":
+            case "Maximum FPS":
                 FpsLimit = 0;
                 GraphicsQualityLevel = 1;
                 ShowFpsCounter = true;
                 RenderingMode = "Direct3D 11";
-                MsaaSamples = "Выкл (0)";
+                MsaaSamples = "Off (0)";
                 LightingTechnology = "Voxel";
                 DisableShadows = true;
                 DisablePostFx = true;
@@ -150,12 +194,12 @@ public class LauncherSettings
                 OptimizeNetworkMtu = true;
                 break;
 
-            case "Экономия ресурсов":
+            case "Power saving":
                 FpsLimit = 60;
                 GraphicsQualityLevel = 3;
                 ShowFpsCounter = true;
                 RenderingMode = "Direct3D 11";
-                MsaaSamples = "Выкл (0)";
+                MsaaSamples = "Off (0)";
                 LightingTechnology = "Voxel";
                 DisableShadows = true;
                 DisablePostFx = true;
@@ -164,7 +208,7 @@ public class LauncherSettings
                 OptimizeNetworkMtu = false;
                 break;
 
-            case "Баланс":
+            case "Balanced":
                 FpsLimit = 144;
                 GraphicsQualityLevel = 5;
                 ShowFpsCounter = true;
@@ -178,7 +222,7 @@ public class LauncherSettings
                 OptimizeNetworkMtu = false;
                 break;
 
-            case "Ультра графика":
+            case "Ultra":
                 FpsLimit = 240;
                 GraphicsQualityLevel = 10;
                 ShowFpsCounter = true;
@@ -196,9 +240,9 @@ public class LauncherSettings
                 FpsLimit = 144;
                 GraphicsQualityLevel = 0;
                 ShowFpsCounter = false;
-                RenderingMode = "По умолчанию";
-                MsaaSamples = "По умолчанию";
-                LightingTechnology = "По умолчанию";
+                RenderingMode = "Default";
+                MsaaSamples = "Default";
+                LightingTechnology = "Default";
                 DisableShadows = false;
                 DisablePostFx = false;
                 DisableGrass = false;

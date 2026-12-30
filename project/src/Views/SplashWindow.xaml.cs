@@ -28,7 +28,7 @@ public partial class SplashWindow : Window
 
     private void ApplyTheme(string theme)
     {
-        if (theme == "Тёмная")
+        if (theme == "Midnight")
         {
             var bg = new LinearGradientBrush { StartPoint = new System.Windows.Point(0, 0), EndPoint = new System.Windows.Point(1, 1) };
             bg.GradientStops.Add(new GradientStop(MediaColor.FromArgb(248, 10, 10, 12), 0));

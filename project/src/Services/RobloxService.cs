@@ -57,10 +57,10 @@ public static class RobloxService
             Directory.CreateDirectory(cacheDir);
             string installerPath = Path.Combine(cacheDir, "RobloxPlayerInstaller.exe");
 
-            progress?.Report((5, "Подключение к серверам Roblox..."));
+            progress?.Report((5, "Connecting to Roblox…"));
 
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("BetterBlox/1.2");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("BetterBlox/2.5.0");
 
             using var response = await http.GetAsync(OfficialRobloxDownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
             response.EnsureSuccessStatusCode();
@@ -79,19 +79,19 @@ public static class RobloxService
                 if (totalBytes.HasValue && totalBytes.Value > 0)
                 {
                     double pct = 5.0 + (readTotal / (double)totalBytes.Value) * 65.0;
-                    progress?.Report((Math.Clamp(pct, 5, 70), $"Скачивание официального Roblox... {pct:0}%"));
+                    progress?.Report((Math.Clamp(pct, 5, 70), $"Downloading Roblox… {pct:0}%"));
                 }
                 else
                 {
                     double mb = readTotal / (1024.0 * 1024.0);
-                    progress?.Report((40, $"Скачивание официального Roblox... {mb:0.0} МБ"));
+                    progress?.Report((40, $"Downloading Roblox… {mb:0.0} MB"));
                 }
             }
 
             await dst.FlushAsync(ct);
             dst.Close();
 
-            progress?.Report((75, "Установка официального Roblox..."));
+            progress?.Report((75, "Installing Roblox…"));
 
             var proc = Process.Start(new ProcessStartInfo(installerPath)
             {
@@ -104,24 +104,24 @@ public static class RobloxService
                 await Task.Run(() => proc.WaitForExit(180_000), ct);
             }
 
-            progress?.Report((92, "Поиск установленного клиента..."));
+            progress?.Report((92, "Looking for Roblox Player…"));
 
             // Brief retry loop while Roblox finishes writing its version directory
             for (int i = 0; i < 10; i++)
             {
                 if (FindOfficialExecutable("RobloxPlayerBeta.exe") is not null)
                 {
-                    progress?.Report((100, "Официальный Roblox успешно установлен!"));
-                    return (true, "Официальный Roblox установлен через BetterBlox.");
+                    progress?.Report((100, "Roblox installed"));
+                    return (true, "BetterBlox installed Roblox successfully.");
                 }
                 await Task.Delay(1000, ct);
             }
 
-            return (false, "Установщик завершился, но RobloxPlayerBeta.exe пока не найден.");
+            return (false, "Setup finished but RobloxPlayerBeta.exe was not found.");
         }
         catch (Exception ex)
         {
-            return (false, $"Ошибка автоустановки Roblox: {ex.Message}");
+            return (false, $"Roblox installation failed. {ex.Message}");
         }
     }
 
@@ -356,7 +356,7 @@ public static class RobloxService
         // MSAA
         switch (settings.MsaaSamples)
         {
-            case "Выкл (0)": flags["FIntDebugForceMSAASamples"] = 0; break;
+            case "Off (0)": flags["FIntDebugForceMSAASamples"] = 0; break;
             case "1x": flags["FIntDebugForceMSAASamples"] = 1; break;
             case "2x": flags["FIntDebugForceMSAASamples"] = 2; break;
             case "4x": flags["FIntDebugForceMSAASamples"] = 4; break;
@@ -479,15 +479,15 @@ public static class RobloxService
             updatedXml = UpdateGlobalBasicSettingsXml(settings);
 
             if (writtenJsonFiles == 0 && !updatedXml)
-                return (false, "Официальный Roblox Player не найден в системе.", 0);
+                return (false, "Roblox Player is not installed.", 0);
 
             string xmlStatus = updatedXml ? " + GlobalBasicSettings_13.xml" : "";
-            string restartHint = IsRobloxRunning() ? " (перезапустите Roblox)" : "";
-            return (true, $"Записано {flags.Count} флагов в {writtenJsonFiles} файл(а){xmlStatus}{restartHint}.", flags.Count);
+            string restartHint = IsRobloxRunning() ? " (restart Roblox)" : "";
+            return (true, $"Saved {flags.Count} flags to {writtenJsonFiles} files{xmlStatus}{restartHint}.", flags.Count);
         }
         catch (Exception ex)
         {
-            return (false, $"Ошибка применения настроек Roblox: {ex.Message}", 0);
+            return (false, $"Could not apply Roblox settings. {ex.Message}", 0);
         }
     }
 
@@ -554,10 +554,10 @@ public static class RobloxService
     {
         string? exePath = FindOfficialExecutable(executableName, settings.CustomRobloxPath);
         if (exePath is null)
-            return (false, $"{productName} не найден. Установите официальный Roblox с roblox.com.");
+            return (false, $"{productName} not found. Install Roblox from roblox.com.");
 
         if (IsThirdPartyBootstrapperPath(exePath))
-            return (false, "Обнаружен путь стороннего бутстраппера. BetterBlox запускает только официальный Roblox.");
+            return (false, "Third-party launcher detected. Choose the official Roblox client.");
 
         if (applyFlagsFirst && executableName.Equals("RobloxPlayerBeta.exe", StringComparison.OrdinalIgnoreCase))
             ApplySettingsToOfficialRoblox(settings);
@@ -567,7 +567,7 @@ public static class RobloxService
             try { BuiltinMods.RestoreRetiredMods(settings); }
             catch (Exception ex)
             {
-                return (false, "Закрой Roblox и повтори запуск для восстановления текстур. " + ex.Message);
+                return (false, "Close Roblox and launch it again to restore the original files. " + ex.Message);
             }
             try { UserMods.Apply(settings); }
             catch (Exception) { BuiltinMods.ApplyEnabled(settings); } // игра уже открыта или шрифт повреждён
@@ -580,7 +580,7 @@ public static class RobloxService
                 arguments = settings.GameLanguage switch
                 {
                     "English" => "-app --rloc en_us --gloc en_us",
-                    "Русский" => "-app --rloc ru_ru --gloc ru_ru",
+                    "Russian" => "-app --rloc ru_ru --gloc ru_ru",
                     _ => ""
                 };
             Process.Start(new ProcessStartInfo(exePath)
@@ -589,11 +589,11 @@ public static class RobloxService
                 Arguments = arguments,
                 WorkingDirectory = Path.GetDirectoryName(exePath) ?? string.Empty
             });
-            return (true, $"{productName} запущен напрямую (официальный клиент).");
+            return (true, $"Launched {productName}.");
         }
         catch (Exception ex)
         {
-            return (false, $"Не удалось запустить {productName}: {ex.Message}");
+            return (false, $"Could not start {productName}. {ex.Message}");
         }
     }
 }

@@ -13,12 +13,12 @@ namespace BetterBlox;
 public partial class MainWindow
 {
     static readonly (string Name,string Base,string Accent)[] Palettes = {
-        ("Сине-белая","101932","6FADFF"), ("Тёмная","111217","D6DAE4"),
-        ("Глубокий океан","04212F","38D9C6"), ("Ледяной неон","072134","86EDFF"),
-        ("Аметист","201336","BD93FF"), ("Сакура","301425","FF92C9"),
-        ("Закат","301910","FF996B"), ("Изумруд","09261E","64EBAD"),
-        ("Рубин","2D0E19","FF687E"), ("Янтарь","281F11","FFD36B"),
-        ("Лаванда","161A37","9DA9FF"), ("Лайм","192411","B5EE67")
+        ("Blue and white","101932","6FADFF"), ("Midnight","111217","D6DAE4"),
+        ("Deep ocean","04212F","38D9C6"), ("Glacier","072134","86EDFF"),
+        ("Amethyst","201336","BD93FF"), ("Cherry blossom","301425","FF92C9"),
+        ("Sunset","301910","FF996B"), ("Emerald","09261E","64EBAD"),
+        ("Ruby","2D0E19","FF687E"), ("Amber","281F11","FFD36B"),
+        ("Lavender","161A37","9DA9FF"), ("Lime","192411","B5EE67")
     };
     static readonly string[] FontsList = {"Segoe UI","Calibri","Arial","Verdana","Tahoma","Trebuchet MS","Georgia","Consolas"};
     static Color Hex(string v) => (Color)ColorConverter.ConvertFromString("#"+v);
@@ -82,15 +82,15 @@ public partial class MainWindow
             Row(name,list);
         }
         var top=new DockPanel { Margin=new Thickness(0,0,0,14) };
-        var preview=ActionButton("На главную",()=>BackToHome_Click(this,new RoutedEventArgs()));
-        var reset=ActionButton("Сбросить стиль",()=>{
+        var preview=ActionButton("Home",()=>BackToHome_Click(this,new RoutedEventArgs()));
+        var reset=ActionButton("Reset style",()=>{
             s.Theme=Palettes[0].Name;s.Accent=s.Wallpaper="";s.Typeface=0;s.Corners=16;
-            s.Stars=110;s.Speed=100;s.AvatarScale=100;s.PanelAlpha=94;s.Tint=55;s.PlayLabel="Играть";
+            s.Stars=110;s.Speed=100;s.AvatarScale=100;s.PanelAlpha=94;s.Tint=55;s.PlayLabel="Play";
             ChkParticles.IsChecked=true;
             CmbTheme.SelectedIndex=0; LoadStudio(); CommitStyle();
         });
         DockPanel.SetDock(reset,Dock.Right); DockPanel.SetDock(preview,Dock.Right);
-        top.Children.Add(reset);top.Children.Add(preview);top.Children.Add(Caption("Палитра   /   "+s.Theme,16));Studio.Children.Add(top);
+        top.Children.Add(reset);top.Children.Add(preview);top.Children.Add(Caption("Palette   /   "+s.Theme,16));Studio.Children.Add(top);
         var tiles=new UniformGrid {Columns=4,Margin=new Thickness(0,0,0,14)};
         foreach(var p in Palettes)
         {
@@ -113,32 +113,32 @@ public partial class MainWindow
             b.Content=new Border {Width=19,Height=19,CornerRadius=new CornerRadius(10),Background=new SolidColorBrush(Hex(p.Accent))};
             colors.Children.Add(b);
         }
-        colors.Children.Add(ActionButton("Свой цвет",()=>{
+        colors.Children.Add(ActionButton("Custom color",()=>{
             using var picker=new System.Windows.Forms.ColorDialog {FullOpen=true};
             if(picker.ShowDialog()==System.Windows.Forms.DialogResult.OK) {
                 s.Accent=(picker.Color.ToArgb() & 0xFFFFFF).ToString("X6");CommitStyle();
             }
         }));
-        Row("Акцент",colors);
-        Choose("Шрифт меню",FontsList,s.Typeface,i=>s.Typeface=i);
-        Range("Скругление",0,26,s.Corners,i=>s.Corners=i," px");
-        Range("Плотность панелей",72,100,s.PanelAlpha,i=>s.PanelAlpha=i,"%");
+        Row("Accent",colors);
+        Choose("Menu font",FontsList,s.Typeface,i=>s.Typeface=i);
+        Range("Corner radius",0,26,s.Corners,i=>s.Corners=i," px");
+        Range("Panel opacity",72,100,s.PanelAlpha,i=>s.PanelAlpha=i,"%");
         var text=new TextBox {Style=(Style)FindResource("ModernTextBoxStyle"),MaxLength=16,Text=s.PlayLabel};
         text.TextChanged+=(_,_)=>{s.PlayLabel=text.Text;CommitStyle();};
-        Row("Текст кнопки запуска",text);
+        Row("Play button text",text);
         var files=new WrapPanel();
-        files.Children.Add(ActionButton("Выбрать обои",()=>{
-            var d=new Microsoft.Win32.OpenFileDialog {Filter="Изображения|*.png;*.jpg;*.jpeg;*.bmp"};
+        files.Children.Add(ActionButton("Choose image",()=>{
+            var d=new Microsoft.Win32.OpenFileDialog {Filter="Images|*.png;*.jpg;*.jpeg;*.bmp"};
             if(d.ShowDialog(this)==true){s.Wallpaper=d.FileName;CommitStyle(); LoadStudio();}
         }));
-        files.Children.Add(ActionButton("Убрать",()=>{s.Wallpaper="";CommitStyle();LoadStudio();}));
-        var filename=Caption(string.IsNullOrEmpty(s.Wallpaper)?"Без обоев":Path.GetFileName(s.Wallpaper),12);
+        files.Children.Add(ActionButton("Remove",()=>{s.Wallpaper="";CommitStyle();LoadStudio();}));
+        var filename=Caption(string.IsNullOrEmpty(s.Wallpaper)?"No wallpaper":Path.GetFileName(s.Wallpaper),12);
         filename.MaxWidth=210;filename.TextTrimming=TextTrimming.CharacterEllipsis;files.Children.Add(filename);
-        Row("Фон окна",files);
-        Range("Затемнение обоев",0,100,s.Tint,i=>s.Tint=i,"%");
-        Range("Размер аватара",60,110,s.AvatarScale,i=>s.AvatarScale=i,"%");
-        Range("Скорость движения",0,250,s.Speed,i=>s.Speed=i,"%");
-        Range("Количество звёзд",0,150,s.Stars,i=>s.Stars=i);
+        Row("Wallpaper",files);
+        Range("Wallpaper dimming",0,100,s.Tint,i=>s.Tint=i,"%");
+        Range("Avatar size",60,110,s.AvatarScale,i=>s.AvatarScale=i,"%");
+        Range("Animation speed",0,250,s.Speed,i=>s.Speed=i,"%");
+        Range("Stars",0,150,s.Stars,i=>s.Stars=i);
     }
 
     string? cachedPath;
@@ -169,14 +169,13 @@ public partial class MainWindow
                 bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;
                 bitmap.DecodePixelWidth=1700;bitmap.UriSource=new Uri(cachedPath);bitmap.EndInit(); bitmap.Freeze();
                 WallpaperLayer.Background=new ImageBrush(bitmap){Stretch=Stretch.UniformToFill};
-            } catch {s.Wallpaper=cachedPath="";MessageBox.Show("Не удалось открыть обои. Выбери другое изображение.");}
+            } catch {s.Wallpaper=cachedPath="";MessageBox.Show("Could not open that wallpaper. Choose another image.");}
         }
         WallpaperLayer.Opacity=1-s.Tint/100d;
         FontFamily=new FontFamily(FontsList[s.Typeface]);
-        PlayText.Text=string.IsNullOrWhiteSpace(s.PlayLabel)||s.PlayLabel=="Играть"?L("Играть","Play"):s.PlayLabel;
+        PlayText.Text=string.IsNullOrWhiteSpace(s.PlayLabel)||s.PlayLabel=="Play"?"Play":s.PlayLabel;
         Resources["StageColor"]=Scale(bg,1.45,209);
-        SetZoom();
-        AvatarArt.Height=327*s.AvatarScale/100d;
+        AvatarArt.Height=335*s.AvatarScale/100d;
         AvatarPlaceholder.Height=285*s.AvatarScale/100d;
         ParticleScene.Stars=s.Stars;
         ParticleScene.Speed=s.Speed/100d;

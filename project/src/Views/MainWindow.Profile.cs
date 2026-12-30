@@ -16,14 +16,15 @@ public partial class MainWindow
     private PublicProfile? _profile;
     private string? _profileMessage;
 
-    private string L(string ru, string en) => _settings.Language == "English" ? en : ru;
 
-    private DateTime lastCheck;
+    private DateTime lastCheck, lastAvatarCheck;
     private async void CheckActiveProfile(object? sender, EventArgs e)
     {
-        if (!IsLoaded || _profileRequest != null || _settings.ProfileId > 0 ||
+        if (!IsLoaded || _profileRequest != null ||
             DateTime.UtcNow - lastCheck < TimeSpan.FromSeconds(15)) return;
         lastCheck = DateTime.UtcNow;
+        if (DateTime.UtcNow - lastAvatarCheck > TimeSpan.FromMinutes(3)) { await LoadProfileAsync(); return; }
+        if (_settings.ProfileId > 0) return;
         long id = await Task.Run(() => AvatarService.LastPlayer(Path.Combine(RobloxService.OfficialRobloxRoot, "logs")));
         if (IsLoaded && _settings.ProfileId == 0 && _profileRequest == null && id != (_profile?.Id ?? 0))
             await LoadProfileAsync();
@@ -38,44 +39,53 @@ public partial class MainWindow
     private void UpdateDashboard()
     {
         HeroStatusBadge.Text = _playerInfo.IsInstalled
-            ? L("Roblox установлен", "Roblox installed")
-            : L("Требуется установка Roblox", "Roblox installation required");
+            ? "Roblox installed"
+            : "Roblox installation required";
         HeroSubtitle.Text = _playerInfo.IsInstalled
-            ? "Roblox Player  ·  " + _playerInfo.VersionName
-            : L("При первом запуске Betterblox скачает официальный Roblox.",
-                "Betterblox will download the official Roblox client on first launch.");
-        FrameValue.Text = _settings.FpsLimit == 0 ? L("Без лимита FPS", "Unlimited FPS") : $"{_settings.FpsLimit} FPS";
-        ModValue.Text = L("Включено", "Enabled") + "  ·  " + _settings.EnabledBuiltinMods.FindAll(id=>id!="snd_death").Count;
-        StudioValue.Text = _studioInfo.IsInstalled ? L("Открыть", "Open Studio") : L("Не установлена", "Not installed");
-        if (string.IsNullOrWhiteSpace(_settings.PlayLabel) || _settings.PlayLabel == "Играть")
-            PlayText.Text = L("Играть", "Play");
+            ? "Roblox Player  ·  Windows x64"
+            : "Betterblox will download the official Roblox client on first launch.";
+        FrameValue.Text = _settings.FpsLimit == 0 ? "Unlimited FPS" : $"{_settings.FpsLimit} FPS";
+        ModValue.Text = "Enabled" + "  ·  " + _settings.EnabledBuiltinMods.FindAll(id=>id!="snd_death").Count;
+        StudioValue.Text = _studioInfo.IsInstalled ? "Open Studio" : "Not installed";
+        if (string.IsNullOrWhiteSpace(_settings.PlayLabel) || _settings.PlayLabel == "Play")
+            PlayText.Text = "Play";
+    }
+
+    private void ClearAvatar()
+    {
+        AvatarArt.Source = null;
+        HeaderPortrait.Source = null;
+        UserInitialText.Visibility = Visibility.Visible;
+        SetOutfit(null);
     }
 
     private void UpdateProfileLabels()
     {
+        AvatarPlaceholder.Visibility = AvatarArt.Source == null ? Visibility.Visible : Visibility.Collapsed;
+        AvatarProfileLink.Visibility = _profile == null ? Visibility.Collapsed : Visibility.Visible;
         var name = _profile?.DisplayName;
         WelcomeName.Text = name ?? "Betterblox";
         WelcomeName.FontSize = WelcomeName.Text.Length > 14 ? 35 : 52;
         WelcomeName.ToolTip = WelcomeName.Text;
-        HeaderUserName.Text = _profile?.Name ?? L("Выбрать профиль", "Choose profile");
+        HeaderUserName.Text = _profile?.Name ?? "Choose profile";
         UserInitialText.Text = _profile == null ? "+" : _profile.Name[..1].ToUpperInvariant();
-        ProfileButton.ToolTip = L("Выбрать профиль Roblox", "Choose Roblox profile");
+        ProfileButton.ToolTip = "Choose Roblox profile";
         ProfileInfo.Text = _profileMessage ?? (_profile == null
-            ? L("Выбери профиль, чтобы увидеть свой аватар", "Choose a profile to see your avatar")
+            ? "Choose a profile to see your avatar"
             : "@" + _profile.Name + "   ·   " + (_settings.ProfileId > 0
-                ? L("Выбран вручную", "Selected profile") : L("Последний вход на ПК", "Last seen on this PC")));
-        AvatarPlaceholder.Visibility = AvatarArt.Source == null ? Visibility.Visible : Visibility.Collapsed;
+                ? "Selected profile" : "Last seen on this PC"));
+
     }
 
     private async Task LoadProfileAsync(string? input = null)
     {
         lastCheck = DateTime.UtcNow;
-        _cloudRequest?.Cancel();
+        lastAvatarCheck = lastCheck;
         _profileRequest?.Cancel();
         using var request = new CancellationTokenSource();
         _profileRequest = request;
         var token = request.Token;
-        _profileMessage = L("Загружаю профиль…", "Loading profile…");
+        _profileMessage = "Loading profile…";
         UpdateProfileLabels();
         try
         {
@@ -88,7 +98,7 @@ public partial class MainWindow
                 if (_profile?.Id != id)
                 {
                     _profile = null;
-                    SetAvatar(null, null);
+                    ClearAvatar();
                 }
             }
             if (string.IsNullOrEmpty(input) && id <= 0)
@@ -100,26 +110,34 @@ public partial class MainWindow
             token.ThrowIfCancellationRequested();
             if (next == null)
             {
-                _profileMessage = L("Профиль не найден. Проверь ник или ID.", "Profile not found. Check the username or ID.");
+                _profileMessage = "Profile not found. Check the username or ID.";
                 return;
             }
-            if (_profile?.Id != next.Id) SetAvatar(null, null);
+            if (_profile?.Id != next.Id) ClearAvatar();
             _profile = next;
             if (!string.IsNullOrEmpty(input)) _settings.ProfileId = next.Id;
             _profileMessage = null;
             UpdateProfileLabels();
+            var outfit = AvatarService.Outfit(next.Id, token);
+            var portrait = AvatarService.Portrait(next.Id, token);
             var image = await AvatarService.Avatar(next.Id, token);
             token.ThrowIfCancellationRequested();
-            var shape = image == null ? null : await Task.Run(() => AvatarMesh.Sculpt(image), token);
+            if (image != null) AvatarArt.Source = image;
+            UpdateProfileLabels();
+            var equipment=await outfit;
             token.ThrowIfCancellationRequested();
-            SetAvatar(image, shape);
+            SetOutfit(equipment);
+            var headshot = await portrait;
+            token.ThrowIfCancellationRequested();
+            HeaderPortrait.Source=headshot;
+            UserInitialText.Visibility=headshot==null?Visibility.Visible:Visibility.Collapsed;
             if (image == null)
-                _profileMessage = L("Аватар пока недоступен. Обнови профиль.", "Avatar unavailable. Refresh the profile.");
+                _profileMessage = "Avatar unavailable. Refresh the profile.";
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception)
         {
-            _profileMessage = L("Ошибка загрузки. Нажми ↻, чтобы повторить.", "Could not load profile. Press ↻ to retry.");
+            _profileMessage = "Could not load profile. Press ↻ to retry.";
         }
         finally
         {
@@ -147,7 +165,7 @@ public partial class MainWindow
         var panel = new StackPanel { Margin = new Thickness(28) };
         var dialog = new Window
         {
-            Title = L("Профиль Roblox", "Roblox profile"), Owner = this, Width = 480,
+            Title = "Roblox profile", Owner = this, Width = 480,
             ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.Height,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false,
             Background = new SolidColorBrush(Color.FromRgb(14, 23, 42)), Foreground = Brushes.White,
@@ -156,8 +174,7 @@ public partial class MainWindow
         panel.Children.Add(Caption(dialog.Title, 23));
         panel.Children.Add(new TextBlock
         {
-            Text = L("Укажи ник или ID, чтобы показать аватар. Это меняет только профиль на главной странице.",
-                "Enter a username or ID to preview an avatar. This only changes the profile shown on the home screen."),
+            Text = "Enter a username or ID to preview an avatar. This only changes the profile shown on the home screen.",
             TextWrapping = TextWrapping.Wrap, Foreground = Brushes.LightSteelBlue, Margin = new Thickness(0, 10, 0, 16)
         });
         var field = new TextBox
@@ -168,7 +185,7 @@ public partial class MainWindow
         panel.Children.Add(field);
         string? choice = null;
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-        var select = ActionButton(L("Показать", "Show avatar"), () =>
+        var select = ActionButton("Show avatar", () =>
         {
             if (string.IsNullOrWhiteSpace(field.Text)) return;
             choice = field.Text.Trim();
@@ -176,7 +193,7 @@ public partial class MainWindow
         });
         select.IsDefault = true;
         buttons.Children.Add(select);
-        buttons.Children.Add(ActionButton(L("Найти на этом ПК", "Detect on this PC"), () =>
+        buttons.Children.Add(ActionButton("Detect on this PC", () =>
         {
             choice = "";
             dialog.DialogResult = true;

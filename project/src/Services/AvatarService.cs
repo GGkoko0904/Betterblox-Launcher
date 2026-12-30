@@ -14,6 +14,9 @@ namespace BetterBlox.Services;
 
 public sealed record PublicProfile(long Id, string Name, string DisplayName);
 
+internal record OutfitItem(string Name,string Type);
+internal record PlayerOutfit(string Rig,OutfitItem[] Items);
+
 internal static class AvatarService
 {
     static readonly HttpClient Http = new(new HttpClientHandler
@@ -61,6 +64,25 @@ internal static class AvatarService
         return 0;
     }
 
+    internal static async Task<PlayerOutfit?> Outfit(long id,CancellationToken token)
+    {
+        try
+        {
+            using var result=await Http.GetAsync($"https://avatar.roblox.com/v1/users/{id}/avatar",token);
+            result.EnsureSuccessStatusCode();
+            var data=await result.Content.ReadFromJsonAsync<JsonElement>(token);
+            var rig=data.GetProperty("playerAvatarType").GetString();
+            if(rig is not ("R15" or "R6"))return null;
+            var items=data.GetProperty("assets").EnumerateArray().Take(80).Select(asset=>
+                new OutfitItem(asset.GetProperty("name").GetString()??"Item",
+                    Regex.Replace(asset.GetProperty("assetType").GetProperty("name").GetString()??"Asset","(?<=[a-z])(?=[A-Z])"," "))).ToArray();
+            return new PlayerOutfit(rig,items);
+        }
+        catch(Exception ex) when(ex is HttpRequestException or JsonException or InvalidOperationException or System.Collections.Generic.KeyNotFoundException or OperationCanceledException)
+        {return null;}
+    }
+
+
     internal static async Task<PublicProfile?> Lookup(string query, CancellationToken token)
     {
         if (long.TryParse(query, out long id) && id > 0)
@@ -103,11 +125,18 @@ internal static class AvatarService
         return figure;
     }
 
-    internal static async Task<BitmapSource?> Avatar(long id, CancellationToken token)
+    internal static async Task<BitmapSource?> Portrait(long id, CancellationToken token)
+    {
+        try { return await Avatar(id,token,true); }
+        catch (Exception) { return null; } // The initial is still available offline.
+    }
+
+    internal static async Task<BitmapSource?> Avatar(long id, CancellationToken token, bool portrait=false)
     {
         for (int attempt = 0; attempt < 3; attempt++)
         {
-            var url = $"https://thumbnails.roblox.com/v1/users/avatar?userIds={id}&size=720x720&format=Png&isCircular=false";
+            var url = portrait ? $"https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds={id}&size=150x150&format=Png&isCircular=false"
+                : $"https://thumbnails.roblox.com/v1/users/avatar?userIds={id}&size=720x720&format=Png&isCircular=false";
             using var response = await Http.GetAsync(url, token);
             response.EnsureSuccessStatusCode();
             var data = (await response.Content.ReadFromJsonAsync<JsonElement>(token)).GetProperty("data");

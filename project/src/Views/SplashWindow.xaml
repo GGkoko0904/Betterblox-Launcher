@@ -1,7 +1,7 @@
 <Window x:Class="BetterBlox.SplashWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="BetterBlox — Запуск Roblox"
+        Title="BetterBlox — Launching Roblox"
         Width="440" Height="270"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -40,13 +40,13 @@
           <TextBlock FontSize="28" FontWeight="Bold">
             <Run Text="Better" Foreground="White"/><Run x:Name="SplashAccent" Text="Blox" Foreground="#5AC0FF"/>
           </TextBlock>
-          <TextBlock Text="Официальный Roblox" Foreground="#94B5DC" FontSize="12" Margin="1,-2,0,0"/>
+          <TextBlock Text="Roblox Player" Foreground="#94B5DC" FontSize="12" Margin="1,-2,0,0"/>
         </StackPanel>
       </StackPanel>
 
       <!-- Status + Smooth Progress Bar -->
       <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="6,8,6,0">
-        <TextBlock x:Name="StatusText" Text="Подготовка к запуску..." Foreground="#E6F2FF"
+        <TextBlock x:Name="StatusText" Text="Preparing to launch…" Foreground="#E6F2FF"
                    FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,12"/>
 
         <Border Height="8" CornerRadius="4" Background="#2E1C365E" ClipToBounds="True">
@@ -54,14 +54,14 @@
                        BorderThickness="0" Background="Transparent" Foreground="#49B4FF"/>
         </Border>
 
-        <TextBlock x:Name="DetailText" Text="Применяем настройки и курсор" Foreground="#89A9CE"
+        <TextBlock x:Name="DetailText" Text="Applying settings and cursor" Foreground="#89A9CE"
                    FontSize="11.5" HorizontalAlignment="Center" Margin="0,9,0,0"/>
       </StackPanel>
 
       <!-- Footer -->
       <Grid Grid.Row="2">
         <TextBlock x:Name="VersionText" Text="BetterBlox Launcher" Foreground="#6F90B8" FontSize="11" VerticalAlignment="Center"/>
-        <Button Content="Скрыть" Style="{StaticResource PillButtonStyle}" Padding="14,5"
+        <Button Content="Hide" Style="{StaticResource PillButtonStyle}" Padding="14,5"
                 HorizontalAlignment="Right" Click="Hide_Click"/>
       </Grid>
     </Grid>

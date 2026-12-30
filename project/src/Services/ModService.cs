@@ -27,7 +27,7 @@ public static class ModService
     {
         var exes = RobloxService.FindAllOfficialPlayerExecutables(settings.CustomRobloxPath);
         if (exes.Count == 0)
-            return (false, "Официальный Roblox Player не найден.");
+            return (false, "Roblox Player not found.");
 
         int patchedFolders = 0;
 
@@ -49,11 +49,11 @@ public static class ModService
 
                 int targetSize = Math.Clamp(settings.CursorSize, 24, 128);
 
-                if (settings.CursorSet == "По умолчанию" && !settings.DarkCursorEnabled)
+                if (settings.CursorSet == "Default" && !settings.DarkCursorEnabled)
                 {
                     RestoreOriginals(cursorDir);
                 }
-                else if (settings.CursorSet == "Пользовательский" &&
+                else if (settings.CursorSet == "Custom" &&
                          !string.IsNullOrWhiteSpace(settings.CustomCursorPath) &&
                          File.Exists(settings.CustomCursorPath))
                 {
@@ -68,7 +68,7 @@ public static class ModService
                     using var arrow = RenderArrowCursor(settings.CursorSet, settings.DarkCursorEnabled, targetSize);
                     using var arrowFar = RenderArrowCursor(settings.CursorSet, settings.DarkCursorEnabled, targetSize, far: true);
                     using var ibeam = RenderIBeam(settings.DarkCursorEnabled,
-                        blueAccent: settings.CursorSet.Contains("Сине-белый", StringComparison.OrdinalIgnoreCase),
+                        blueAccent: settings.CursorSet.Contains("Blue and white", StringComparison.OrdinalIgnoreCase),
                         targetSize);
 
                     arrow.Save(Path.Combine(cursorDir, "ArrowCursor.png"), ImageFormat.Png);
@@ -82,12 +82,12 @@ public static class ModService
         }
 
         if (patchedFolders == 0)
-            return (false, "Не удалось записать курсоры в папку Roblox.");
+            return (false, "Could not write cursor files to the Roblox folder.");
 
-        string label = settings.DarkCursorEnabled && settings.CursorSet == "По умолчанию"
-            ? "Тёмный"
+        string label = settings.DarkCursorEnabled && settings.CursorSet == "Default"
+            ? "Dark"
             : settings.CursorSet;
-        return (true, $"Курсор «{label}» применён ({patchedFolders} папок Roblox).");
+        return (true, $"Applied {label} to {patchedFolders} Roblox folders.");
     }
 
     public static (bool Success, string Message) RestoreDefaultCursors(LauncherSettings settings)
@@ -103,14 +103,14 @@ public static class ModService
                 restored++;
         }
         return restored > 0
-            ? (true, $"Оригинальные курсоры восстановлены ({restored} папок).")
-            : (false, "Резервная копия курсоров пока не создана.");
+            ? (true, $"Restored original cursors in {restored} folders.")
+            : (false, "No cursor backup available yet.");
     }
 
     public static byte[] RenderPreviewPngBytes(string preset, bool dark, int cursorSize = 64, string? customPath = null)
     {
         int size = Math.Clamp(cursorSize, 24, 128);
-        using var bmp = (preset == "Пользовательский" && !string.IsNullOrWhiteSpace(customPath) && File.Exists(customPath))
+        using var bmp = (preset == "Custom" && !string.IsNullOrWhiteSpace(customPath) && File.Exists(customPath))
             ? LoadAndResizeCursor(customPath, size)
             : RenderArrowCursor(preset, dark, size);
 
@@ -174,7 +174,7 @@ public static class ModService
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Color.Transparent);
 
-        if (preset == "Точка (Crosshair)")
+        if (preset == "Dot (Crosshair)")
         {
             Color fill = dark ? Color.FromArgb(245, 22, 26, 36) : Color.FromArgb(255, 255, 255, 255);
             Color ring = dark ? Color.FromArgb(255, 96, 192, 255) : Color.FromArgb(255, 20, 120, 255);
@@ -191,13 +191,13 @@ public static class ModService
 
         PointF[] basePoints = preset switch
         {
-            "Старый (2006)" => new[]
+            "Classic (2006)" => new[]
             {
                 new PointF(8, 6), new PointF(8, 48), new PointF(20, 37),
                 new PointF(28, 55), new PointF(35, 52), new PointF(27, 34),
                 new PointF(43, 34)
             },
-            "Старый (2013)" => new[]
+            "Classic (2013)" => new[]
             {
                 new PointF(10, 6), new PointF(10, 49), new PointF(21, 39),
                 new PointF(30, 56), new PointF(36, 53), new PointF(28, 36),
@@ -216,7 +216,7 @@ public static class ModService
         Color outlineColor;
         float outlineWidth = 3.2f * s;
 
-        if (preset == "Сине-белый (BetterBlox)")
+        if (preset == "Blue and white (BetterBlox)")
         {
             fillBrush = new LinearGradientBrush(
                 new PointF(8 * s, 6 * s), new PointF(46 * s, 54 * s),
