@@ -24,8 +24,8 @@ public partial class MainWindow
     static Color Hex(string v) => (Color)ColorConverter.ConvertFromString("#"+v);
     static Color Scale(Color c,double k,byte alpha=255) => Color.FromArgb(alpha,(byte)(c.R*k),(byte)(c.G*k),(byte)(c.B*k));
     void QuickMods(object sender,RoutedEventArgs e) => TabMods.IsChecked=true;
-    void MoreMods(object sender,RoutedEventArgs e) { SubTabModding.IsChecked=true; OpenSettings_Click(sender,e); }
-    void QuickStyle(object sender,RoutedEventArgs e) { SubTabAppearance.IsChecked=true; OpenSettings_Click(sender,e); }
+    void MoreMods(object sender,RoutedEventArgs e) { OpenSettings(SubTabModding); }
+    void QuickStyle(object sender,RoutedEventArgs e) { OpenSettings(SubTabAppearance); }
     void InitStudio()
     {
         foreach(var p in Palettes) CmbTheme.Items.Add(new ComboBoxItem {Content=p.Name});

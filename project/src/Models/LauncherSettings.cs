@@ -23,9 +23,10 @@ public class LauncherSettings
     public bool LiquidGlass { get; set; } = true;
     public int PanelAlpha { get; set; } = 94;
     public int Speed { get; set; } = 100;
-    public int ClickSound { get; set; } = 1;
+    public bool FeedbackConfigured { get; set; }
+    public int ClickSound { get; set; }
     public int ClickVolume { get; set; } = 38;
-    public int ClickEffect { get; set; } = 1;
+    public int ClickEffect { get; set; }
     public int AvatarScale { get; set; } = 100;
     public int Stars { get; set; } = 110;
     public string PlayLabel { get; set; } = "Play";
@@ -74,9 +75,8 @@ public class LauncherSettings
     public int LowDetailDistance { get; set; } = 0;
 
     // Modding (Froststrap 1-to-1)
-    public string CursorSet { get; set; } = "Default";
+    public string CursorSet { get; set; } = "Windows";
     public string CustomCursorPath { get; set; } = string.Empty;
-    public int CursorSize { get; set; } = 64; // 24..128 px
     public bool OldOofSound { get; set; } = false;
     public bool OldUiSounds { get; set; } = false;
     public string CustomFontPath { get; set; } = string.Empty;
@@ -119,6 +119,9 @@ public class LauncherSettings
                 var loaded = JsonSerializer.Deserialize<LauncherSettings>(json);
                 if (loaded is not null)
                 {
+                    // Earlier releases automatically saved enabled feedback on first run.
+                    if (!loaded.FeedbackConfigured)
+                        loaded.ClickSound = loaded.ClickEffect = 0;
                     loaded.CustomFastFlags ??= new List<FastFlagEntry>();
                     return loaded;
                 }
@@ -163,6 +166,7 @@ public class LauncherSettings
         Theme = ConvertLabel(Theme);
         GameLanguage = ConvertLabel(GameLanguage);
         CursorSet = ConvertLabel(CursorSet);
+        if (CursorSet == "Default") CursorSet = "Windows";
         RenderingMode = ConvertLabel(RenderingMode);
         MsaaSamples = ConvertLabel(MsaaSamples);
         LightingTechnology = ConvertLabel(LightingTechnology);

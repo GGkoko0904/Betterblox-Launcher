@@ -1,16 +1,16 @@
-# Betterblox 2.7.0
+# Betterblox 2.7.3
 
 Betterblox — лаунчер Roblox для Windows x64, созданный с помощью вайбкодинга. Это независимый проект, Roblox Corporation не участвует в его разработке.
 
-[Скачать MSI для Windows x64](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.0/BetterBlox-Setup-2.7.0.msi) · [Исходники ZIP](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.0/BetterBlox-2.7.0-source.zip) · [English](README.md)
+
 
 ![Главное окно с публичным профилем Roblox](docs/home.png)
 
 ## Установка
 
-Запустите `BetterBlox-Setup-2.7.0.msi`. Выберите, где создать ярлыки и нужно ли открыть лаунчер после установки. Интерфейс лаунчера и установщика на английском. Язык игры можно выбрать в **Settings → Launch and client**.
+Запустите `BetterBlox-Setup-2.7.3.msi`. Выберите, где создать ярлыки и нужно ли открыть лаунчер после установки. Интерфейс лаунчера и установщика на английском. Язык игры можно выбрать в **Game settings → Engine and graphics**.
 
-Если включены обе настройки трея, при закрытии окна Betterblox остаётся в трее без уведомления. Дважды щёлкните по значку, чтобы вернуть окно. Для полного выхода выберите **Exit** в меню значка. Чтобы лаунчер завершал работу при закрытии окна, отключите **Keep running in the system tray** в **Settings → Tray and behavior**.
+Если включены обе настройки трея, при закрытии окна Betterblox остаётся в трее без уведомления. Дважды щёлкните по значку, чтобы вернуть окно. Для полного выхода выберите **Exit** в меню значка. Чтобы лаунчер завершал работу при закрытии окна, отключите **Keep running in the system tray** в **Launcher settings → Tray and behavior**.
 
 ## Профиль и аватар
 
@@ -22,15 +22,23 @@ Betterblox — лаунчер Roblox для Windows x64, созданный с �
 
 **Liquid Glass** включён по умолчанию после установки и при переходе с предыдущих версий. Полупрозрачные панели размывают фон внутри лаунчера и подстраиваются под палитру и обои.
 
-Чтобы вернуть [прежний вид](docs/classic.png), откройте **Appearance → Interface style** и выберите **Classic**. Стиль меняется сразу, палитра, цвет акцента и обои сохраняются. Лаунчер запоминает выбор. Кнопка **Reset style** возвращает Liquid Glass и стандартные цвета.
+Чтобы вернуть [прежний вид](docs/classic.png), откройте **Launcher settings → Appearance → Interface style** и выберите **Classic**. Стиль меняется сразу, палитра, цвет акцента и обои сохраняются. Лаунчер запоминает выбор. Кнопка **Reset style** возвращает Liquid Glass и стандартные цвета.
 
 ## Звуки и эффекты кнопок
 
 ![Настройки звуков и эффектов](docs/feedback.png)
 
-Откройте **Appearance → Button feedback**. Выберите набор звуков **Bubble**, **Crystal** или **Arcade**, настройте громкость и включите искры **Sparkles** или кольца **Ripple**. Нажмите **Preview** для проверки. Звук и анимацию можно отключить отдельно с помощью **Off**. По умолчанию включены Bubble с громкостью 38% и Sparkles. Если анимация отключена в Windows, эффекты нажатия не воспроизводятся.
+Откройте **Launcher settings → Appearance → Button feedback**. Выберите набор звуков **Bubble**, **Crystal** или **Arcade**, настройте громкость и включите искры **Sparkles** или кольца **Ripple**. Нажмите **Preview** для проверки. Звук и анимацию можно отключить отдельно с помощью **Off**. При установке и обновлении звук и анимация выключены. Кнопка **Turn off both** отключает их вместе. Если анимация отключена в Windows, эффекты нажатия не воспроизводятся.
 
 Обычные кнопки, вкладки, включение и выключение переключателей и кнопка Play звучат по-разному. Звуки создаются на компьютере и работают только в лаунчере.
+
+## Запуск без модов
+
+Закройте Roblox и нажмите **Play without mods** на главном экране. Кнопка **Play** вернёт ваши моды. Применённые ранее настройки игры сохраняются.
+
+## Курсор
+
+Закройте Roblox, откройте **Game settings → Cursor, sounds and font**, выберите **Windows** и нажмите **Apply now**. Размер стрелки зависит от настроек Windows. Для своего PNG расположите кончик стрелки в левом верхнем углу. Пункт **Roblox original** возвращает стандартные текстуры.
 
 ## Моды и настройки
 
@@ -50,6 +58,8 @@ dotnet publish src/BetterBlox.csproj -c Release -o ../portable
 dotnet build setup/Installer.wixproj -c Release
 ```
 
-Лаунчер появится в `portable/BetterBlox.exe`, установщик — в `project/setup/bin/Release/BetterBlox-2.7.0-x64.msi`.
+Лаунчер появится в `portable/BetterBlox.exe`, установщик — в `project/setup/bin/Release/BetterBlox-2.7.3-x64.msi`.
 
 [Интерфейс](project/src/Views) · [Сервисы](project/src/Services) · [Настройки](project/src/Models) · [Установщик](project/setup)
+
+

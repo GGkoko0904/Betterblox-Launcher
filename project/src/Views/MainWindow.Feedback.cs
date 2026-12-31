@@ -27,14 +27,15 @@ public partial class MainWindow
         var owner = window as MainWindow ?? window.Owner as MainWindow ?? Application.Current.MainWindow as MainWindow;
         if (owner == null || owner._loadingUi) return;
 
+        var settings = owner._settings;
+        if (button == owner.FeedbackOff || (settings.ClickSound == 0 && settings.ClickEffect == 0)) return;
         var cue = button switch
         {
-            _ when button == owner.HeroPlayButton => ClickCue.Launch,
+            _ when button == owner.HeroPlayButton || button == owner.CleanPlayButton => ClickCue.Launch,
             RadioButton => ClickCue.Navigate,
             CheckBox check => check.IsChecked == true ? ClickCue.Enable : ClickCue.Disable,
             _ => ClickCue.Tap
         };
-        var settings = owner._settings;
         owner._sounds.Play(settings.ClickSound, settings.ClickVolume, cue);
         if (settings.ClickEffect == 0 || !SystemParameters.ClientAreaAnimation) return;
 
@@ -54,8 +55,15 @@ public partial class MainWindow
         UpdateFeedbackLabel();
     }
 
+    private void DisableFeedback(object sender, RoutedEventArgs e)
+    {
+        ClickSound.SelectedIndex = 0;
+        ClickEffect.SelectedIndex = 0;
+    }
+
     private void UpdateFeedbackLabel()
     {
+        FeedbackOff.IsEnabled = TestClick.IsEnabled = _settings.ClickSound != 0 || _settings.ClickEffect != 0;
         ClickLevel.Text = _settings.ClickVolume + "%";
         ClickVolume.IsEnabled = _settings.ClickSound != 0;
         ClickVolume.Opacity = ClickVolume.IsEnabled ? 1 : .4;
@@ -64,6 +72,7 @@ public partial class MainWindow
     private void FeedbackChanged(object sender, RoutedEventArgs e)
     {
         if (_loadingUi || ClickSound.SelectedIndex < 0 || ClickEffect.SelectedIndex < 0) return;
+        _settings.FeedbackConfigured = true;
         _settings.ClickSound = ClickSound.SelectedIndex;
         _settings.ClickVolume = (int)Math.Round(ClickVolume.Value);
         _settings.ClickEffect = ClickEffect.SelectedIndex;

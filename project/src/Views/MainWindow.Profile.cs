@@ -32,8 +32,7 @@ public partial class MainWindow
 
     private void OpenGraphics(object sender, RoutedEventArgs e)
     {
-        SubTabEngine.IsChecked = true;
-        OpenSettings_Click(sender, e);
+        OpenSettings(SubTabEngine);
     }
 
     private void UpdateDashboard()

@@ -10,7 +10,7 @@ namespace BetterBlox.Services;
 
 public static class ModService
 {
-    private static readonly string[] CursorFileNames =
+    internal static readonly string[] CursorFileNames =
     {
         "ArrowCursor.png",
         "ArrowFarCursor.png",
@@ -47,9 +47,9 @@ public static class ModService
                 // Always save original Roblox cursors ONCE before modifying them
                 BackupOriginalsIfNeeded(cursorDir);
 
-                int targetSize = Math.Clamp(settings.CursorSize, 24, 128);
+                int targetSize = WindowsPointerSize();
 
-                if (settings.CursorSet == "Default" && !settings.DarkCursorEnabled)
+                if (settings.CursorSet == "Roblox original")
                 {
                     RestoreOriginals(cursorDir);
                 }
@@ -84,7 +84,7 @@ public static class ModService
         if (patchedFolders == 0)
             return (false, "Could not write cursor files to the Roblox folder.");
 
-        string label = settings.DarkCursorEnabled && settings.CursorSet == "Default"
+        string label = settings.DarkCursorEnabled && settings.CursorSet == "Windows"
             ? "Dark"
             : settings.CursorSet;
         return (true, $"Applied {label} to {patchedFolders} Roblox folders.");
@@ -107,9 +107,9 @@ public static class ModService
             : (false, "No cursor backup available yet.");
     }
 
-    public static byte[] RenderPreviewPngBytes(string preset, bool dark, int cursorSize = 64, string? customPath = null)
+    public static byte[] RenderPreviewPngBytes(string preset, bool dark, string? customPath = null)
     {
-        int size = Math.Clamp(cursorSize, 24, 128);
+        int size = WindowsPointerSize();
         using var bmp = (preset == "Custom" && !string.IsNullOrWhiteSpace(customPath) && File.Exists(customPath))
             ? LoadAndResizeCursor(customPath, size)
             : RenderArrowCursor(preset, dark, size);
@@ -153,27 +153,57 @@ public static class ModService
         return any;
     }
 
+    private static int WindowsPointerSize()
+    {
+        int pixels = System.Windows.Forms.SystemInformation.CursorSize.Width;
+        try
+        {
+            // Accessibility pointer scaling can exceed the standard DPI-based cursor metric.
+            if (Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors", "CursorBaseSize", null) is int logical && logical > 0)
+                pixels = (int)Math.Round(logical * pixels / 32d);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+        return Math.Clamp(pixels, 16, 512);
+    }
+
     private static Bitmap LoadAndResizeCursor(string path, int size)
     {
-        using var src = Image.FromFile(path);
-        var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+        using var src = new Bitmap(path);
+        var bmp = new Bitmap(size * 2, size * 2, PixelFormat.Format32bppArgb);
         using var g = Graphics.FromImage(bmp);
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Color.Transparent);
-        g.DrawImage(src, 0, 0, size, size);
+        // Roblox centers the texture on the pointer. Keep the arrow in its lower right quadrant.
+        int left = src.Width, top = src.Height, right = -1, bottom = -1;
+        for (int y = 0; y < src.Height; y++)
+        for (int x = 0; x < src.Width; x++)
+        {
+            if (src.GetPixel(x, y).A < 16) continue;
+            left = Math.Min(x, left);
+            top = Math.Min(y, top);
+            right = Math.Max(x, right);
+            bottom = Math.Max(y, bottom);
+        }
+        if (right >= left)
+        {
+            var bounds = Rectangle.FromLTRB(left, top, right + 1, bottom + 1);
+            float scale = size / (float)Math.Max(src.Width, src.Height);
+            g.DrawImage(src, new RectangleF(size, size, bounds.Width * scale, bounds.Height * scale),
+                bounds, GraphicsUnit.Pixel);
+        }
         return bmp;
     }
 
-    private static Bitmap RenderArrowCursor(string preset, bool dark, int size = 64, bool far = false)
+    private static Bitmap RenderArrowCursor(string preset, bool dark, int size, bool far = false)
     {
-        size = Math.Clamp(size, 24, 128);
         float s = size / 64f;
-        var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+        var bmp = new Bitmap(size * 2, size * 2, PixelFormat.Format32bppArgb);
         using var g = Graphics.FromImage(bmp);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Color.Transparent);
 
+        g.TranslateTransform(size / 2f, size / 2f);
         if (preset == "Dot (Crosshair)")
         {
             Color fill = dark ? Color.FromArgb(245, 22, 26, 36) : Color.FromArgb(255, 255, 255, 255);
@@ -210,6 +240,9 @@ public static class ModService
                 new PointF(46, 35)
             }
         };
+        // Place the first vertex on the center pixel for every arrow preset.
+        g.TranslateTransform((32f - basePoints[0].X) * s, (32f - basePoints[0].Y) * s);
+        g.TranslateTransform(.5f, .5f);
         PointF[] arrowPoints = Array.ConvertAll(basePoints, pt => new PointF(pt.X * s, pt.Y * s));
 
         Brush fillBrush;
@@ -253,15 +286,15 @@ public static class ModService
         return bmp;
     }
 
-    private static Bitmap RenderIBeam(bool dark, bool blueAccent, int size = 64)
+    private static Bitmap RenderIBeam(bool dark, bool blueAccent, int size)
     {
-        size = Math.Clamp(size, 24, 128);
         float s = size / 64f;
-        var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+        var bmp = new Bitmap(size * 2, size * 2, PixelFormat.Format32bppArgb);
         using var g = Graphics.FromImage(bmp);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Color.Transparent);
 
+        g.TranslateTransform(size / 2f, size / 2f);
         Color inner = blueAccent ? Color.FromArgb(255, 92, 198, 255) : (dark ? Color.FromArgb(255, 24, 26, 34) : Color.White);
         Color border = dark ? Color.White : Color.FromArgb(255, 15, 20, 30);
 

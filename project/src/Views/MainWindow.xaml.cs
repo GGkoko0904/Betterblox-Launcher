@@ -205,8 +205,18 @@ public partial class MainWindow : Window
             RefreshRobloxInfo();
     }
 
-    private void OpenSettings_Click(object sender, RoutedEventArgs e)
+    private void OpenLauncherSettings_Click(object sender, RoutedEventArgs e) => OpenSettings(SubTabAppearance);
+
+    private void OpenSettings(RadioButton initialTab)
     {
+        bool game = initialTab == SubTabEngine || initialTab == SubTabFastFlags || initialTab == SubTabModding;
+        SettingsTitle.Text = game ? "Game settings" : "Launcher settings";
+        ApplyGameSettings.Visibility = game ? Visibility.Visible : Visibility.Collapsed;
+        SettingsSavedHint.Text = "";
+        SubTabEngine.Visibility = SubTabFastFlags.Visibility = SubTabModding.Visibility = ApplyGameSettings.Visibility;
+        SubTabAppearance.Visibility = SubTabDeployment.Visibility = SubTabBehaviour.Visibility =
+            SubTabIntegrations.Visibility = game ? Visibility.Collapsed : Visibility.Visible;
+        initialTab.IsChecked = true;
         TabHome.IsChecked = TabFiles.IsChecked = TabMods.IsChecked = false;
         ModsPage.Visibility = Visibility.Collapsed;
         HomePage.Visibility = Visibility.Collapsed;
@@ -214,7 +224,6 @@ public partial class MainWindow : Window
         SettingsPage.Visibility = Visibility.Visible;
         ParticleScene.Opacity = 0.32;
         SettingsScroll.ScrollToTop();
-        RefreshJsonPreview();
     }
 
     private void BackToHome_Click(object sender, RoutedEventArgs e)
@@ -285,20 +294,34 @@ public partial class MainWindow : Window
         _ = LoadProfileAsync();
     }
 
+    private bool _launching;
+
     private async void Play_Click(object sender, RoutedEventArgs e)
     {
-        if (_isInstallingRoblox) return;
+        if (_isInstallingRoblox || _launching) return;
+        _launching = true;
+        HeroPlayButton.IsEnabled = CleanPlayButton.IsEnabled = false;
+        try { await StartPlayerAsync(sender == CleanPlayButton); }
+        finally
+        {
+            _launching = false;
+            HeroPlayButton.IsEnabled = CleanPlayButton.IsEnabled = true;
+        }
+    }
+
+    private async System.Threading.Tasks.Task StartPlayerAsync(bool withoutMods)
+    {
         SaveSettingsFromUi();
 
         // Automatically download & install official Roblox if missing!
         if (RobloxService.FindOfficialExecutable("RobloxPlayerBeta.exe", _settings.CustomRobloxPath) is null)
         {
-            await RunAutoInstallAsync(launchAfter: true);
+            await RunAutoInstallAsync(launchAfter: true, withoutMods: withoutMods);
             return;
         }
 
         if (_settings.ConfirmLaunch &&
-            MessageBox.Show("Launch Roblox Player?", "BetterBlox",
+            MessageBox.Show(withoutMods ? "Launch Roblox without mods?" : "Launch Roblox Player?", "BetterBlox",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
@@ -307,24 +330,24 @@ public partial class MainWindow : Window
         {
             splash = new SplashWindow(_settings.Theme, _settings.CustomIconPath);
             splash.Show();
-            splash.UpdateProgress(18, "Preparing Roblox…", "Loading settings and FastFlags");
+            splash.UpdateProgress(18, "Preparing Roblox…", withoutMods ? "Restoring original files" : "Loading settings and FastFlags");
             await System.Threading.Tasks.Task.Delay(250);
         }
 
-        if (_settings.AutoApplyFlagsOnLaunch)
+        if (!withoutMods && _settings.AutoApplyFlagsOnLaunch)
         {
             splash?.UpdateProgress(42, "Applying settings…", "Updating GlobalBasicSettings_13.xml and ClientAppSettings.json");
             RobloxService.ApplySettingsToOfficialRoblox(_settings);
             await System.Threading.Tasks.Task.Delay(200);
 
-            splash?.UpdateProgress(68, "Applying cursor…", $"{_settings.CursorSize} px • {_settings.CursorSet}");
+            splash?.UpdateProgress(68, "Applying cursor…", _settings.CursorSet);
             ModService.ApplyCursorPreset(_settings);
             await System.Threading.Tasks.Task.Delay(220);
         }
 
         splash?.UpdateProgress(88, "Launching Roblox Player…", "Waiting for the game window…");
         var result = RobloxService.LaunchOfficialRoblox(
-            "RobloxPlayerBeta.exe", "Roblox Player", _settings, applyFlagsFirst: false);
+            "RobloxPlayerBeta.exe", "Roblox Player", _settings, applyFlagsFirst: false, withoutMods: withoutMods);
 
         if (!result.Success)
         {
@@ -361,10 +384,10 @@ public partial class MainWindow : Window
         await RunAutoInstallAsync(launchAfter: false);
     }
 
-    private async System.Threading.Tasks.Task RunAutoInstallAsync(bool launchAfter)
+    private async System.Threading.Tasks.Task RunAutoInstallAsync(bool launchAfter, bool withoutMods = false)
     {
         _isInstallingRoblox = true;
-        HeroPlayButton.IsEnabled = false;
+        HeroPlayButton.IsEnabled = CleanPlayButton.IsEnabled = false;
         InstallProgressPanel.Visibility = Visibility.Visible;
         InstallProgressBar.Value = 0;
 
@@ -377,7 +400,7 @@ public partial class MainWindow : Window
         var (ok, msg) = await RobloxService.DownloadAndInstallOfficialRobloxAsync(progress);
 
         _isInstallingRoblox = false;
-        HeroPlayButton.IsEnabled = true;
+        HeroPlayButton.IsEnabled = CleanPlayButton.IsEnabled = !_launching;
         InstallProgressPanel.Visibility = Visibility.Collapsed;
         RefreshRobloxInfo();
 
@@ -393,7 +416,7 @@ public partial class MainWindow : Window
         if (launchAfter)
         {
             var launch = RobloxService.LaunchOfficialRoblox(
-                "RobloxPlayerBeta.exe", "Roblox Player", _settings, _settings.AutoApplyFlagsOnLaunch);
+                "RobloxPlayerBeta.exe", "Roblox Player", _settings, _settings.AutoApplyFlagsOnLaunch, withoutMods);
             ShowToast(launch.Message);
         }
     }
@@ -542,8 +565,6 @@ public partial class MainWindow : Window
         // Modding
         SelectComboText(CmbCursorSet, _settings.CursorSet);
         TxtCustomCursor.Text = _settings.CustomCursorPath;
-        SliderCursorSize.Value = Math.Clamp(_settings.CursorSize, 24, 128);
-        LblCursorSize.Text = $"{(int)SliderCursorSize.Value} px";
         _settings.EnabledBuiltinMods ??= new();
         DeathChoice.SelectedIndex = _settings.OldOofSound ? 2 : _settings.EnabledBuiltinMods.Contains("snd_death") ? 1 : 0;
         UpdateSoundName();
@@ -624,9 +645,8 @@ public partial class MainWindow : Window
         _settings.LaunchNotifications = ChkLaunchNotifications.IsChecked == true;
 
         // Modding
-        _settings.CursorSet = GetComboText(CmbCursorSet, "Default");
+        _settings.CursorSet = GetComboText(CmbCursorSet, "Windows");
         _settings.CustomCursorPath = TxtCustomCursor.Text.Trim();
-        _settings.CursorSize = (int)SliderCursorSize.Value;
         _settings.OldOofSound = DeathChoice.SelectedIndex == 2;
         _settings.OldUiSounds = ChkOldSounds.IsChecked == true;
         _settings.DarkCursorEnabled = ChkDarkCursor.IsChecked == true;
@@ -773,16 +793,6 @@ public partial class MainWindow : Window
         SaveSettingsFromUi();
     }
 
-    private void CursorSizeSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
-    {
-        if (!IsLoaded || _loadingUi || LblCursorSize is null || SliderCursorSize is null) return;
-        int size = (int)SliderCursorSize.Value;
-        LblCursorSize.Text = $"{size} px";
-        _settings.CursorSize = size;
-        UpdateCursorPreview();
-        SaveSettingsFromUi();
-    }
-
     private void SaveAndApply_Click(object sender, RoutedEventArgs e)
     {
         SaveSettingsFromUi();
@@ -831,7 +841,7 @@ public partial class MainWindow : Window
         if (CursorPreviewImage is null) return;
         try
         {
-            byte[] png = ModService.RenderPreviewPngBytes(_settings.CursorSet, _settings.DarkCursorEnabled, _settings.CursorSize, _settings.CustomCursorPath);
+            byte[] png = ModService.RenderPreviewPngBytes(_settings.CursorSet, _settings.DarkCursorEnabled, _settings.CustomCursorPath);
             using var ms = new MemoryStream(png);
             var bmp = new BitmapImage();
             bmp.BeginInit();
@@ -839,10 +849,7 @@ public partial class MainWindow : Window
             bmp.StreamSource = ms;
             bmp.EndInit();
             CursorPreviewImage.Source = bmp;
-            // Scale preview box visually so user sees cursor size change live!
-            double previewPx = Math.Clamp(_settings.CursorSize * 0.62, 18, 52);
-            CursorPreviewImage.Width = previewPx;
-            CursorPreviewImage.Height = previewPx;
+
         }
         catch { }
     }
@@ -1070,6 +1077,7 @@ public partial class MainWindow : Window
         int restoredAssets = 0;
         try
         {
+            foreach (var dir in BuiltinMods.VersionDirs(_settings)) ModLaunch.Resume(dir);
             foreach (var id in _settings.EnabledBuiltinMods) BuiltinMods.Disable(id, _settings);
             _settings.EnabledBuiltinMods.Clear();
             UserMods.RestoreAll(_settings);
@@ -1107,7 +1115,7 @@ public partial class MainWindow : Window
                 File.Delete(manifest);
             }
         }
-        _settings.CursorSet = "Default";
+        _settings.CursorSet = "Roblox original";
         _settings.CustomCursorPath = string.Empty;
         _settings.OldOofSound = false;
         _settings.OldUiSounds = false;

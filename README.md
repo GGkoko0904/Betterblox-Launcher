@@ -1,10 +1,10 @@
-# Betterblox 2.7.0
+# Betterblox 2.7.3
 
 Betterblox is a Windows x64 launcher for Roblox, built with vibe coding. It is an independent project with no affiliation to Roblox Corporation.
 
-[Download MSI for Windows x64](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.0/BetterBlox-Setup-2.7.0.msi) · [Source ZIP](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.0/BetterBlox-2.7.0-source.zip) · [Русский](README.ru.md)
 
-![Home with the Roblox example profile](docs/home.png)
+
+![Home with the two launch buttons](docs/home.png)
 
 ## Features
 
@@ -14,9 +14,9 @@ Betterblox is a Windows x64 launcher for Roblox, built with vibe coding. It is a
 
 ## Setup
 
-Run `BetterBlox-Setup-2.7.0.msi` and choose your shortcuts and whether to open Betterblox after installation. The launcher and setup are in English. You can still select the Roblox game language in **Settings → Launch and client**.
+Run `BetterBlox-Setup-2.7.3.msi` and choose your shortcuts and whether to open Betterblox after installation. The launcher and setup are in English. You can still select the Roblox game language in **Game settings → Engine and graphics**.
 
-Closing the launcher silently hides it when both tray options are on. Double-click the tray icon to restore the window, or right-click and choose **Exit**. To close the app completely with the window, turn off **Keep running in the system tray** in **Settings → Tray and behavior**.
+Closing the launcher silently hides it when both tray options are on. Double-click the tray icon to restore the window, or right-click and choose **Exit**. To close the app completely with the window, turn off **Keep running in the system tray** in **Launcher settings → Tray and behavior**.
 
 ## Profile and avatar
 
@@ -28,15 +28,23 @@ The launcher displays a static image from Roblox. Use **View Roblox profile** to
 
 **Liquid Glass** is the default for new installs and upgrades from earlier versions. Translucent panels soften the background and pick up the colors of your palette or custom wallpaper. The blur stays inside the launcher.
 
-Open **Appearance → Interface style** and select **Classic** for the [previous look](docs/classic.png). Switching styles takes effect immediately and preserves your palette, accent and wallpaper. Betterblox remembers your choice. **Reset style** restores Liquid Glass and the default colors.
+Open **Launcher settings → Appearance → Interface style** and select **Classic** for the [previous look](docs/classic.png). Switching styles takes effect immediately and preserves your palette, accent and wallpaper. Betterblox remembers your choice. **Reset style** restores Liquid Glass and the default colors.
 
 ## Button feedback
 
 ![Button feedback in Appearance](docs/feedback.png)
 
-Open **Appearance → Button feedback**. Select **Bubble**, **Crystal** or **Arcade**, set the volume and choose **Sparkles** or **Ripple**. Use **Preview** to try the combination. Sound and animation each have an **Off** option. The defaults are Bubble at 38% and Sparkles. If Windows animations are disabled the launcher skips the click animation.
+Open **Launcher settings → Appearance → Button feedback**. Select **Bubble**, **Crystal** or **Arcade**, set the volume and choose **Sparkles** or **Ripple**. Use **Preview** to try the combination. Sound and animation each have an **Off** option. Sound and animation start off, including on upgrade. Use **Turn off both** to silence clicks and disable effects together. If Windows animations are disabled the launcher skips the click animation.
 
 Buttons, navigation tabs, switch changes and Play use different sounds. All sounds are generated locally and only play in the launcher.
+
+## Play without mods
+
+Close Roblox and choose **Play without mods** on Home to restore backed-up assets. Use **Play** to resume your mods. Previously applied game settings stay in place.
+
+## Cursor
+
+Open **Game settings → Cursor, sounds and font**. Select **Windows** and click **Apply now** with Roblox closed. Built-in arrows follow the Windows pointer size. For custom PNGs, put the arrow tip at the upper left. Choose **Roblox original** to restore the stock textures.
 
 ## Mods
 
@@ -54,6 +62,8 @@ dotnet publish src/BetterBlox.csproj -c Release -o ../portable
 dotnet build setup/Installer.wixproj -c Release
 ```
 
-The outputs are `portable/BetterBlox.exe` and `project/setup/bin/Release/BetterBlox-2.7.0-x64.msi`.
+The outputs are `portable/BetterBlox.exe` and `project/setup/bin/Release/BetterBlox-2.7.3-x64.msi`.
 
 [Interface](project/src/Views) · [Services](project/src/Services) · [Settings](project/src/Models) · [Installer](project/setup)
+
+

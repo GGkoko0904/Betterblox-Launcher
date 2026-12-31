@@ -550,7 +550,7 @@ public static class RobloxService
         string executableName,
         string productName,
         LauncherSettings settings,
-        bool applyFlagsFirst = true)
+        bool applyFlagsFirst = true, bool withoutMods = false)
     {
         string? exePath = FindOfficialExecutable(executableName, settings.CustomRobloxPath);
         if (exePath is null)
@@ -559,18 +559,31 @@ public static class RobloxService
         if (IsThirdPartyBootstrapperPath(exePath))
             return (false, "Third-party launcher detected. Choose the official Roblox client.");
 
-        if (applyFlagsFirst && executableName.Equals("RobloxPlayerBeta.exe", StringComparison.OrdinalIgnoreCase))
-            ApplySettingsToOfficialRoblox(settings);
-
         if (executableName.Equals("RobloxPlayerBeta.exe", StringComparison.OrdinalIgnoreCase))
         {
-            try { BuiltinMods.RestoreRetiredMods(settings); }
+            string dir = Path.GetDirectoryName(exePath)!;
+            try
+            {
+                if (withoutMods)
+                {
+                    if (IsRobloxRunning()) return (false, "Close Roblox before playing without mods.");
+                    ModLaunch.Suspend(dir);
+                }
+                else
+                {
+                    if (ModLaunch.IsSuspended(dir) && IsRobloxRunning())
+                        return (false, "Close Roblox before switching back to your mods.");
+                    ModLaunch.Resume(dir);
+                    if (applyFlagsFirst) ApplySettingsToOfficialRoblox(settings);
+                    BuiltinMods.RestoreRetiredMods(settings);
+                    try { UserMods.Apply(settings); }
+                    catch (Exception) { BuiltinMods.ApplyEnabled(settings); }
+                }
+            }
             catch (Exception ex)
             {
-                return (false, "Close Roblox and launch it again to restore the original files. " + ex.Message);
+                return (false, "Could not switch mods. Close Roblox and try again. " + ex.Message);
             }
-            try { UserMods.Apply(settings); }
-            catch (Exception) { BuiltinMods.ApplyEnabled(settings); } // игра уже открыта или шрифт повреждён
         }
 
         try
@@ -593,6 +606,14 @@ public static class RobloxService
         }
         catch (Exception ex)
         {
+            if (withoutMods)
+            {
+                try { ModLaunch.Resume(Path.GetDirectoryName(exePath)!); }
+                catch (Exception restoreError)
+                {
+                    return (false, "Launch failed. Use Play to restore your mods. " + restoreError.Message);
+                }
+            }
             return (false, $"Could not start {productName}. {ex.Message}");
         }
     }
