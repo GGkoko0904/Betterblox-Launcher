@@ -1,8 +1,23 @@
 # Betterblox 2.7.3
 
-Betterblox — лаунчер Roblox для Windows x64, созданный с помощью вайбкодинга. Это независимый проект, Roblox Corporation не участвует в его разработке.
+Betterblox — независимый лаунчер Roblox для Windows x64 и Linux (предварительная версия), созданный с помощью вайбкодинга. Roblox Corporation не участвует в разработке.
 
+[Windows MSI](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.3/BetterBlox-Setup-2.7.3.msi) · [Linux TAR.GZ](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.3/Betterblox-2.7.3-linux.tar.gz) · [Linux ZIP](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.3/Betterblox-2.7.3-linux.zip) · [English](README.md)
 
+## Linux — предварительная версия
+
+Распакуйте один из архивов Linux и откройте терминал в папке `Betterblox-Linux`. Если вы клонировали репозиторий, перейдите в каталог `linux/`. Нужны графическая среда, Python 3.9+, Tk 8.6 (`python3-tk` в Ubuntu/Debian или `python3-tkinter` в Fedora) и [Flatpak с настроенным Flathub](https://flatpak.org/setup/).
+
+```bash
+flatpak install flathub org.vinegarhq.Sober
+python3 betterblox.py
+```
+
+Нажмите **Play**, чтобы завершить настройку и войти в Roblox через [Sober](https://sober.vinegarhq.org/). Это сторонний экспериментальный клиент. **Game settings** открывает [настройки Sober](https://vinegarhq.org/Sober/Configuration/index.html). В **Launcher settings** можно выбрать цвет интерфейса и включить закрытие лаунчера после запуска игры.
+
+Для создания ярлыка в меню приложений выполните `python3 betterblox.py --install`. Оставьте распакованную папку на месте. Инструкция по удалению ярлыка есть в [руководстве Linux](linux/README.md). Моды Windows, автоопределение профиля и редактор FastFlags в этой версии пока недоступны.
+
+## Windows x64
 
 ![Главное окно с публичным профилем Roblox](docs/home.png)
 

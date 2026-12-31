@@ -1,8 +1,23 @@
 # Betterblox 2.7.3
 
-Betterblox is a Windows x64 launcher for Roblox, built with vibe coding. It is an independent project with no affiliation to Roblox Corporation.
+Betterblox is an independent Roblox launcher for Windows x64 and Linux (preview), built with vibe coding. It has no affiliation with Roblox Corporation.
 
+[Windows MSI](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.3/BetterBlox-Setup-2.7.3.msi) · [Linux TAR.GZ](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.3/Betterblox-2.7.3-linux.tar.gz) · [Linux ZIP](https://github.com/GGkoko0904/Betterblox-Launcher/releases/download/v2.7.3/Betterblox-2.7.3-linux.zip) · [Русский](README.ru.md)
 
+## Linux preview
+
+Extract either Linux archive and open a terminal in `Betterblox-Linux`. If you cloned this repository, open `linux/` instead. You need a graphical desktop, Python 3.9+, Tk 8.6 (`python3-tk` on Ubuntu/Debian or `python3-tkinter` on Fedora), and [Flatpak with Flathub](https://flatpak.org/setup/).
+
+```bash
+flatpak install flathub org.vinegarhq.Sober
+python3 betterblox.py
+```
+
+Select **Play** to complete setup and sign in through [Sober](https://sober.vinegarhq.org/), an experimental third-party runtime. **Game settings** opens [Sober configuration](https://vinegarhq.org/Sober/Configuration/index.html). **Launcher settings** controls the accent color and whether Betterblox closes after launch.
+
+Run `python3 betterblox.py --install` to add a menu shortcut. Keep the extracted folder in place. See the [Linux guide](linux/README.md) for removal instructions. Windows mods, profile detection and the FastFlags editor are unavailable in this preview.
+
+## Windows x64
 
 ![Home with the two launch buttons](docs/home.png)
 
